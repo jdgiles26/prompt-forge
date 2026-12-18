@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PROMPT FORGE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23080c0f%27/%3E%3Cpath d=%27M7 8h18v4H11v4h10v4H11v6H7V8z%27 fill=%27%2300c8ff%27/%3E%3C/svg%3E">
+<script src="./prompt-forge-engine.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
 
@@ -1182,6 +1184,84 @@
     #taskInput { height: 100px; }
     .btn-primary { font-size: 12px; padding: 10px; }
   }
+
+  /* ── PromptForge v2.0 Dec 2026 Upgrades ── */
+  .guardrail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .gr-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: rgba(0, 200, 255, 0.03);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .gr-chip:hover { border-color: var(--accent); background: rgba(0, 200, 255, 0.08); }
+  .gr-chip input[type="checkbox"] { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .score-pill, .latency-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .score-pill {
+    color: var(--green);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    background: rgba(0, 255, 136, 0.08);
+  }
+  .latency-pill {
+    color: var(--accent);
+    border: 1px solid rgba(0, 200, 255, 0.4);
+    background: rgba(0, 200, 255, 0.08);
+  }
+  .instant-card {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--text);
+    padding: 8px 10px;
+    border: 1px solid rgba(0, 255, 136, 0.35);
+    background: rgba(0, 255, 136, 0.05);
+    border-radius: 3px;
+  }
+  .instant-card strong { color: var(--green); }
+  .refine-textarea {
+    width: 100%;
+    min-height: 92px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    resize: vertical;
+  }
+  .refine-textarea:focus { outline: none; border-color: var(--accent); }
+
+
+  /* Header layout polish so all 3 tabs stay unclipped at 1280-1440px */
+  @media (max-width: 1560px) {
+    .tagline { display: none; }
+    .tabbar { flex-shrink: 0; }
+    .tab { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+    .header-right { gap: 5px; }
+    .header-right .btn-small { padding: 4px 7px; font-size: 10px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1236,13 +1316,13 @@
 
         <div class="quickstart-bar" id="quickstartBar">
           <span class="quickstart-label">QUICK START:</span>
-          <button class="qs-btn" onclick="loadQuickStart('rest-api')" title="REST API with auth, validation, tests">REST API</button>
-          <button class="qs-btn" onclick="loadQuickStart('react-app')" title="React SPA with state, routing, tests">React App</button>
-          <button class="qs-btn" onclick="loadQuickStart('cli-tool')" title="CLI tool with flags, I/O, tests">CLI Tool</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('rest-api')" title="REST API with auth, validation, tests">REST API</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('react-app')" title="React SPA with state, routing, tests">React App</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('cli-tool')" title="CLI tool with flags, I/O, tests">CLI Tool</button>
           <button class="qs-btn" onclick="loadQuickStart('data-pipeline')" title="ETL pipeline with schema, idempotency">Data Pipeline</button>
           <button class="qs-btn" onclick="loadQuickStart('refactor')" title="Surgical refactor preserving API">Refactor</button>
           <button class="qs-btn" onclick="loadQuickStart('bugfix')" title="Bug fix with root cause + regression test">Bug Fix</button>
-          <button class="qs-btn" onclick="loadQuickStart('ml-infer')" title="ML inference service with eval harness">ML Infer</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('ml-infer')" title="ML inference service with eval harness">ML Infer</button>
         </div>
 
         <div class="controls">
@@ -1265,8 +1345,37 @@
             </div>
           </div>
 
+          <!-- TARGET AGENT & DEC 2026 GUARDRAILS -->
+          <div class="section open" id="sec-guardrails">
+            <button type="button" class="section-head" onclick="toggleSection('sec-guardrails')" aria-expanded="true" aria-controls="sec-guardrails-body">
+              <span>DEC 2026 AGENTIC ENGINE</span>
+              <span id="guardrailsBadge" style="color:var(--green);font-size:10px;">6/6 ACTIVE</span>
+              <span class="section-chev">›</span>
+            </button>
+            <div class="section-body" id="sec-guardrails-body">
+              <div style="margin-bottom:6px;">
+                <label for="targetAgentSel" style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted-hi);margin-bottom:3px;">TARGET AGENT PROFILE</label>
+                <select id="targetAgentSel" onchange="saveV2Prefs()">
+                  <option value="claude-code" selected>Claude Code (Anthropic)</option>
+                  <option value="codex">Codex / OpenCode CLI</option>
+                  <option value="cursor">Cursor / Windsurf IDE Agent</option>
+                  <option value="multi-agent">Multi-Agent Mesh (AWT / AgentMesh-X)</option>
+                  <option value="local-llm">Compact Local LLM (Ollama / vLLM / llama.cpp)</option>
+                </select>
+              </div>
+              <div class="guardrail-grid">
+                <label class="gr-chip" title="Evidence grounding, read-before-edit, [UNVERIFIED] abstention rule"><input type="checkbox" id="gr-antiHallucination" checked onchange="saveV2Prefs()"><span>Anti-Hallucination</span></label>
+                <label class="gr-chip" title="Static invariants first, dynamic diff last for KV-cache reuse"><input type="checkbox" id="gr-cachePrefix" checked onchange="saveV2Prefs()"><span>Cache-Prefix Order</span></label>
+                <label class="gr-chip" title="Batch reads, script tool chains, compact large tool outputs"><input type="checkbox" id="gr-progTools" checked onchange="saveV2Prefs()"><span>Programmatic Tools</span></label>
+                <label class="gr-chip" title="Failing tests first, real imports, ban tautological mocks"><input type="checkbox" id="gr-strictTdd" checked onchange="saveV2Prefs()"><span>Strict Red→Green TDD</span></label>
+                <label class="gr-chip" title="Option scoring, <0.80 confidence gate, HITL approval"><input type="checkbox" id="gr-decisionGates" checked onchange="saveV2Prefs()"><span>Decision Gates</span></label>
+                <label class="gr-chip" title="Architect/Implementer/Verifier split + missing-info check"><input type="checkbox" id="gr-antiEcho" checked onchange="saveV2Prefs()"><span>Anti-Echo Multi-Agent</span></label>
+              </div>
+            </div>
+          </div>
+
           <!-- TEMPLATE -->
-          <div class="section" id="sec-template">
+          <div class="section open" id="sec-template">
             <button type="button" class="section-head" onclick="toggleSection('sec-template')" aria-expanded="false" aria-controls="sec-template-body">
               <span>TEMPLATE</span>
               <span id="templateBadge" style="color:var(--muted);font-size:10px;">none</span>
@@ -1318,24 +1427,30 @@
           <div class="section" id="sec-backend">
             <button type="button" class="section-head" onclick="toggleSection('sec-backend')" aria-expanded="false" aria-controls="sec-backend-body">
               <span>INFERENCE BACKEND</span>
-              <span id="backendBadge" style="color:var(--accent);font-size:10px;">OLLAMA</span>
+              <span id="backendBadge" style="color:var(--green);font-size:10px;">INSTANT</span>
               <span class="section-chev">›</span>
             </button>
             <div class="section-body" id="sec-backend-body">
               <div class="backend-toggle">
-                <button class="backend-btn active" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">⚡ Ollama (Local)</button>
+                <button class="backend-btn active" id="btnInstant" onclick="setBackend('instant')" title="Instant Engine (<50ms): Deterministic Dec 2026 Agentic Compiler — works offline and on HTTPS with zero wait.">⚡ Instant (&lt;50ms)</button>
+                <button class="backend-btn" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">🦙 Ollama (Local)</button>
                 <button class="backend-btn" id="btnBrowser" onclick="setBackend('browser')" title="Browser AI (WebGPU): Run WebLLM models in-browser via WebGPU — no server needed.">🧠 Browser AI (WebGPU)</button>
                 <button class="backend-btn" id="btnHF" onclick="setBackend('hf')" title="Hugging Face (Cloud, optional): Route inference to the HF Inference API. Optional API key — never logged.">🤗 Hugging Face</button>
               </div>
 
-              <div class="backend-config visible" id="ollamaConfig">
+              <div class="backend-config visible" id="instantConfig">
+                <div class="instant-card"><strong>⚡ INSTANT COMPILER ACTIVE</strong> · Zero-hang Dec 18, 2026 agentic synthesis (&lt;50ms). Works offline, on file://, and on Vercel HTTPS without downloading multi-GB weights.</div>
+                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--muted-hi);cursor:pointer;"><input type="checkbox" id="autoFallbackInstant" checked style="accent-color:var(--accent);"> Auto-fallback to Instant if Ollama / WebGPU / HF is offline</label>
+              </div>
+
+              <div class="backend-config" id="ollamaConfig">
                 <div class="row">
                   <select id="ollamaModel">
                     <option value="">— fetching models... —</option>
                   </select>
                   <button class="btn btn-ghost btn-small" onclick="fetchOllamaModels()" title="Refresh models">↻</button>
                 </div>
-                <input type="text" id="ollamaUrl" value="/ollama" placeholder="Ollama base URL" />
+                <input type="text" id="ollamaUrl" value="http://localhost:11434" placeholder="Ollama base URL" />
               </div>
 
               <div class="backend-config" id="browserConfig">
@@ -1612,6 +1727,8 @@
           <button class="active" id="viewRaw" onclick="setOutputView('raw')">RAW</button>
           <button id="viewFiles" onclick="setOutputView('files')">FILES</button>
         </div>
+        <span class="latency-pill" id="latencyPill" style="display:none">⚡ 0ms</span>
+        <span class="score-pill" id="scorePill" style="display:none">SCORE 0</span>
         <div class="panel-meta" id="outputCount">0 chars · ~0 tok</div>
       </div>
       <div class="output-area" id="outputArea">
@@ -2081,6 +2198,26 @@
 </div>
 
 <!-- VALIDATE MODAL -->
+<!-- REFINE MODAL -->
+<div class="modal" id="refineModal" onclick="if(event.target===this)closeRefine()">
+  <div class="modal-card" style="max-width:600px;">
+    <div class="modal-head">
+      <span>↻ REFINE GENERATED PROMPT</span>
+      <button class="btn btn-ghost btn-small" onclick="closeRefine()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted-hi);margin-bottom:8px;">
+        Describe what to tighten, add, or constrain (e.g., "Add SOC2 audit logging and cap memory at 256MB"). Instant Engine applies refinements in &lt;20ms.
+      </div>
+      <textarea class="refine-textarea" id="refineInput" placeholder="Enter refinement instructions..."></textarea>
+      <div class="row" style="margin-top:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost btn-small" onclick="closeRefine()">Cancel</button>
+        <button class="btn btn-primary btn-small" id="applyRefineBtn" onclick="applyRefine()">⚡ APPLY REFINEMENT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="validateModal" onclick="if(event.target===this)closeValidate()">
   <div class="modal-box">
     <div class="modal-head">
@@ -2197,6 +2334,12 @@ All tests green before declaring done.
 
 ### Step 5 — Deliver
 Complete files only. No truncation. No \`# ... rest of file\`. No TODO comments. No mock returns. No placeholders.
+
+## ANTI-HALLUCINATION & EVIDENCE GROUNDING (DEC 2026)
+[Read-before-edit, [UNVERIFIED — INSPECT FIRST] abstention rule, zero fabricated APIs/files/metrics, exact verification commands.]
+
+## PROGRAMMATIC TOOL CALLING, CACHE-PREFIX & DECISION GATES
+[Keep static rules in stable prefix; batch/script tool calls; require confidence >= 0.80 and HITL approval for irreversible actions.]
 
 ## GUARDRAILS — HARD STOPS
 [6–10 STOP conditions derived from the specific failure modes and anti-patterns of THIS task. Format:
@@ -2606,7 +2749,7 @@ Hard rules:
 // STATE
 // ═════════════════════════════════════════════════════════════════════════════
 
-let backend     = 'ollama';
+let backend     = 'instant';
 let mode        = 'single';        // 'single' | 'project'
 let pipeline    = null;
 let modelLoaded = false;
@@ -3380,14 +3523,20 @@ function computeConsensusVerdict(verdicts) {
 
 window.setBackend = function(b) {
   backend = b;
+  const btnInst = document.getElementById('btnInstant');
+  const instCfg = document.getElementById('instantConfig');
+  if (btnInst) btnInst.classList.toggle('active', b === 'instant');
   document.getElementById('btnOllama').classList.toggle('active', b === 'ollama');
   document.getElementById('btnBrowser').classList.toggle('active', b === 'browser');
   document.getElementById('btnHF').classList.toggle('active', b === 'hf');
+  if (instCfg) instCfg.classList.toggle('visible', b === 'instant');
   ollamaConfig.classList.toggle('visible', b === 'ollama');
   browserConfig.classList.toggle('visible', b === 'browser');
   if (hfConfig) hfConfig.classList.toggle('visible', b === 'hf');
   const badge = document.getElementById('backendBadge');
-  if (badge) badge.textContent = b === 'ollama' ? 'OLLAMA' : (b === 'hf' ? 'HUGGINGFACE' : 'WEBGPU');
+  if (badge) badge.textContent = b === 'instant' ? 'INSTANT' : (b === 'ollama' ? 'OLLAMA' : (b === 'hf' ? 'HUGGINGFACE' : 'WEBGPU'));
+  if (b === 'instant') { setStatus('live', 'INSTANT READY · DEC 2026'); }
+  if (b === 'ollama') { fetchOllamaModels().catch(function(){}); }
   clearErr();
   const banner = document.getElementById('fileProtoBanner');
   if (banner) banner.style.display =
@@ -3413,7 +3562,7 @@ window.fetchOllamaModels = async function() {
   const sel  = document.getElementById('ollamaModel');
   clearErr();
   try {
-    const res  = await fetch(base + '/api/tags', { signal: AbortSignal.timeout(4000) });
+    const res  = await fetch(base + '/api/tags', { signal: AbortSignal.timeout(1500) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const models = (data.models || []).sort((a,b) => a.name.localeCompare(b.name));
@@ -3730,16 +3879,100 @@ taskInput.addEventListener('input', checkCtxOverflowDebounced);
 document.getElementById('maxTokens').addEventListener('input', checkCtxOverflow);
 document.getElementById('numCtx').addEventListener('input', checkCtxOverflow);
 
-// Refine — re-forge using prior output as additional context
+
+window.getGuardrails = function() {
+  const chk = (id) => { const el = document.getElementById(id); return el ? !!el.checked : true; };
+  return {
+    antiHallucination: chk('gr-antiHallucination'),
+    cachePrefix: chk('gr-cachePrefix'),
+    progTools: chk('gr-progTools'),
+    strictTdd: chk('gr-strictTdd'),
+    decisionGates: chk('gr-decisionGates'),
+    antiEcho: chk('gr-antiEcho'),
+  };
+};
+
+window.saveV2Prefs = function() {
+  const gr = window.getGuardrails();
+  const activeCount = Object.values(gr).filter(Boolean).length;
+  const badge = document.getElementById('guardrailsBadge');
+  if (badge) badge.textContent = activeCount + '/6 ACTIVE';
+  const targetSel = document.getElementById('targetAgentSel');
+  try {
+    localStorage.setItem('pf.v2.prefs', JSON.stringify({
+      guardrails: gr,
+      targetAgent: targetSel ? targetSel.value : 'claude-code',
+    }));
+  } catch {}
+};
+
+function updateScoreAndLatency(ms, raw) {
+  const lp = document.getElementById('latencyPill');
+  const sp = document.getElementById('scorePill');
+  if (lp) { lp.textContent = '⚡ ' + ms + 'ms'; lp.style.display = ''; }
+  if (sp && window.PromptForgeEngine) {
+    const q = window.PromptForgeEngine.scorePrompt(raw);
+    sp.textContent = 'SCORE ' + q.score + ' · ' + q.grade;
+    sp.style.display = '';
+    sp.title = q.breakdown.map(b => (b.pass ? '✓ ' : '✗ ') + b.label + ' (' + b.points + '/' + b.max + ')').join('\n');
+  }
+}
+
+async function runInstant(userText, refinement) {
+  if (!window.PromptForgeEngine) throw new Error('PromptForgeEngine failed to load.');
+  const targetSel = document.getElementById('targetAgentSel');
+  const res = window.PromptForgeEngine.compile(userText, {
+    mode,
+    targetAgent: targetSel ? targetSel.value : 'claude-code',
+    template: document.getElementById('templateSel').value || '',
+    guardrails: window.getGuardrails(),
+    testTypes: typeof testTypes !== 'undefined' ? testTypes : undefined,
+    refinement: refinement || '',
+  });
+  showOutput(res.output);
+  updateScoreAndLatency(res.ms, res.output);
+  return res;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRefine(); });
+window.closeRefine = function() {
+  const m = document.getElementById('refineModal');
+  if (m) m.classList.remove('visible');
+};
+
 window.refine = function() {
   if (!lastOutput) { toast('Nothing to refine'); return; }
-  const orig = taskInput.value.trim();
-  const refined =
-    `${orig}\n\n---\nPREVIOUS FORGE OUTPUT (refine this — keep what works, fix what's weak, fill any [CONFIRM WITH USER] placeholders if you reasonably can):\n\n${lastOutput}`;
-  taskInput.value = refined;
-  updateInputMeter();
-  forge();
+  const m = document.getElementById('refineModal');
+  const inp = document.getElementById('refineInput');
+  if (m && inp) {
+    inp.value = '';
+    m.classList.add('visible');
+    setTimeout(() => inp.focus(), 30);
+    return;
+  }
 };
+
+window.applyRefine = async function() {
+  const inp = document.getElementById('refineInput');
+  const delta = (inp ? inp.value : '').trim();
+  closeRefine();
+  if (!delta) { toast('Enter a refinement instruction'); return; }
+  const baseTask = lastTaskText || taskInput.value.trim();
+  if (!baseTask) return;
+  if (backend === 'instant') {
+    const res = await runInstant(baseTask, delta);
+    lastOutput = getRawOutput();
+    applyTint();
+    updateViewToggleVisibility();
+    setStatus('live', 'REFINED · ' + res.ms + 'ms');
+    toast('Prompt refined in ' + res.ms + 'ms');
+  } else {
+    taskInput.value = baseTask + '\n\nRefinement: ' + delta;
+    updateInputMeter();
+    forge();
+  }
+};
+
 
 // Workspace export / import
 window.exportWorkspace = function() {
@@ -4281,17 +4514,32 @@ window.forge = async function() {
   forgeBtn.textContent = '⏳ FORGING...';
   stopBtn.style.display = '';
   refineBtn.disabled = true;
-  startTokRate();
+  if (backend !== 'instant') startTokRate();
 
   const startTs = Date.now();
   try {
     // Multi-Model Handoff: if enabled and in project mode, use the multi-model path
-    if (isMultiModelActive()) {
+    if (backend === 'instant') {
+      await runInstant(userText);
+    } else if (isMultiModelActive()) {
       abortCtl = new AbortController();
       await forgeMultiModel(userText);
-    } else if (backend === 'ollama') await runOllama(userText);
-    else if (backend === 'hf') await runHF(userText);
-    else                       await runBrowser(userText);
+    } else {
+      try {
+        if (backend === 'ollama') await runOllama(userText);
+        else if (backend === 'hf') await runHF(userText);
+        else                       await runBrowser(userText);
+        if (!getRawOutput().trim()) throw new Error('Backend returned empty output');
+      } catch (backendErr) {
+        const fb = document.getElementById('autoFallbackInstant');
+        if (fb && fb.checked && window.PromptForgeEngine) {
+          toast('Backend unavailable — fell back to Instant Engine (<50ms)');
+          await runInstant(userText);
+        } else {
+          throw backendErr;
+        }
+      }
+    }
     // If the repetition detector tripped or a FILE block was malformed, do
     // NOT mark this generation "complete" — surface a clear compromised state
     // and let the validator/export path refuse to ship a corrupt artifact.
@@ -4308,14 +4556,15 @@ window.forge = async function() {
     if (lastOutput) {
       applyTint();
       updateViewToggleVisibility();
+      updateScoreAndLatency(Math.max(1, Date.now() - startTs), lastOutput);
     }
     saveHistory({
       ts: Date.now(),
       mode,
       backend,
-      model: backend === 'ollama'
-        ? document.getElementById('ollamaModel').value
-        : document.getElementById('browserModel').value,
+      model: backend === 'instant'
+        ? 'instant-dec2026'
+        : (backend === 'ollama' ? document.getElementById('ollamaModel').value : document.getElementById('browserModel').value),
       template: document.getElementById('templateSel').value || null,
       durMs: Date.now() - startTs,
       task: userText,
@@ -5078,6 +5327,13 @@ window.validateOutput = function() {
     if (fscan.openBlock) push('bad', '✗ open/truncated FILE block: ' + (fscan.openBlock.path || '?') + ' (no matching END FILE)');
   }
 
+  if (window.PromptForgeEngine) {
+    const q = window.PromptForgeEngine.scorePrompt(text);
+    push('section-name', '— Dec 18, 2026 Agentic Readiness Score: ' + q.score + '/100 (' + q.grade + ') —');
+    for (const b of q.breakdown) {
+      push(b.pass ? 'ok' : 'warn', (b.pass ? '✓ ' : '⚠ ') + b.label + ' (' + b.points + '/' + b.max + ')');
+    }
+  }
   if (mode === 'project') {
     const files = parseProjectFiles(text);
     push('section-name', `MODE: Complete Project Package`);
@@ -5345,7 +5601,25 @@ document.addEventListener('keydown', (e) => {
   updateOutputMeter();
   updateParamsBadge();
   checkCtxOverflow();
-  fetchOllamaModels();
+  // Smart default Ollama URL for serve.py vs static/file://
+  const oUrl = document.getElementById('ollamaUrl');
+  if (oUrl && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8765') {
+    oUrl.value = '/ollama';
+  }
+  try {
+    const savedV2 = JSON.parse(localStorage.getItem('pf.v2.prefs') || 'null');
+    if (savedV2) {
+      if (savedV2.targetAgent && document.getElementById('targetAgentSel')) document.getElementById('targetAgentSel').value = savedV2.targetAgent;
+      if (savedV2.guardrails) {
+        for (const [k, v] of Object.entries(savedV2.guardrails)) {
+          const el = document.getElementById('gr-' + k);
+          if (el) el.checked = !!v;
+        }
+      }
+    }
+    saveV2Prefs();
+  } catch {}
+  if (backend === 'instant') { setStatus('live', 'INSTANT READY · DEC 2026'); } else { fetchOllamaModels(); }
   initTestTypesUI();
   // Task 4: restore sandbox settings (autoload default-enabled, max-iter 2).
   try { sandboxLoadSettings(); } catch (e) {}
