@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PROMPT FORGE</title>
@@ -1182,6 +1183,283 @@
     #taskInput { height: 100px; }
     .btn-primary { font-size: 12px; padding: 10px; }
   }
+
+  /* ═══ PromptForge v3.0 Architect Edition UI ═══ */
+  .v3-linter-panel {
+    margin: 8px 0 6px;
+    padding: 8px 10px;
+    background: rgba(13, 19, 24, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .v3-linter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .v3-linter-title { color: var(--accent); font-weight: 600; letter-spacing: 0.6px; }
+  .v3-spec-score { font-weight: 700; font-size: 11px; }
+  .v3-rule-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .v3-rule-chip {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .v3-rule-chip.pass { color: var(--green); border-color: rgba(0,255,136,0.35); }
+  .v3-rule-chip.fail { color: var(--muted-hi); border-color: rgba(255,184,0,0.3); }
+  .v3-lint-patches { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .v3-patch-btn {
+    background: rgba(0, 200, 255, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0, 200, 255, 0.45);
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .v3-patch-btn:hover { background: rgba(0, 200, 255, 0.24); }
+  .v3-lint-ok { color: var(--green); font-size: 10px; }
+  .v3-lint-issue { font-size: 10px; line-height: 1.4; margin-top: 2px; }
+  .v3-lint-issue.sev-error { color: #ff6b6b; }
+  .v3-lint-issue.sev-warn { color: var(--amber); }
+  .v3-lint-issue.sev-info { color: var(--muted-hi); }
+
+  .v3-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0 8px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .v3-ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .v3-ctrl-row label { color: var(--muted-hi); font-size: 10px; display: flex; align-items: center; gap: 4px; }
+  .v3-ctrl-row select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .v3-gr-grid { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .v3-gr-grid label { font-size: 10px; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+
+  .v3-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(8, 12, 15, 0.85);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  .v3-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .v3-pill.cache { border-color: rgba(0,200,255,0.45); color: var(--accent); }
+  .v3-pill.compile { border-color: rgba(0,255,136,0.4); color: var(--green); }
+  .v3-bar-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; }
+  .v3-bar-actions .btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.14); }
+
+  .v3-format-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .v3-fmt-btn {
+    background: transparent;
+    color: var(--muted-hi);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .v3-fmt-btn.active {
+    background: rgba(0, 200, 255, 0.16);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .v3-split-view {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    height: 100%;
+    overflow: auto;
+  }
+  .v3-split-view.hidden { display: none !important; }
+  .v3-cache-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v3-cache-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+  .v3-cache-badge.ok { color: var(--green); border-color: rgba(0,255,136,0.4); background: rgba(0,255,136,0.08); }
+  .v3-cache-badge.warn { color: var(--amber); border-color: rgba(255,184,0,0.4); background: rgba(255,184,0,0.08); }
+  .v3-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 240px; }
+  .v3-split-pane {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .v3-split-pane-head {
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+  .v3-split-pane.static .v3-split-pane-head { color: var(--accent); background: rgba(0,200,255,0.08); }
+  .v3-split-pane.dynamic .v3-split-pane-head { color: var(--amber); background: rgba(255,184,0,0.08); }
+  .v3-split-pre {
+    margin: 0;
+    padding: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: auto;
+    max-height: 420px;
+    color: var(--text);
+  }
+
+  .v3-polish-panel {
+    margin: 8px 12px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid rgba(0,200,255,0.45);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .v3-polish-panel.hidden { display: none !important; }
+  .v3-polish-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .v3-val-badge { padding: 2px 7px; border-radius: 3px; font-size: 10px; border: 1px solid var(--border); }
+  .v3-val-badge.pass { color: var(--green); border-color: var(--green); background: rgba(0,255,136,0.1); }
+  .v3-val-badge.fail { color: var(--red); border-color: var(--red); background: rgba(255,59,59,0.1); }
+  .v3-val-badge.warn { color: var(--amber); border-color: var(--amber); }
+  .v3-diff-box {
+    max-height: 200px;
+    overflow: auto;
+    background: #06090c;
+    border: 1px solid var(--border);
+    padding: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .v3-diff-line.diff-add { color: var(--green); background: rgba(0,255,136,0.08); }
+  .v3-diff-line.diff-del { color: #ff6b6b; background: rgba(255,59,59,0.1); }
+  .v3-diff-line.diff-ctx { color: var(--muted-hi); }
+
+  .v3-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 10, 0.78);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 12px 12px;
+    z-index: 9999;
+  }
+  .v3-modal.hidden { display: none !important; }
+  .v3-modal-card {
+    width: min(640px, calc(100vw - 24px));
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    font-family: var(--mono);
+  }
+  .v3-cmd-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .v3-cmd-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow: auto; }
+  .v3-cmd-item {
+    text-align: left;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 7px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .v3-cmd-item.active, .v3-cmd-item:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.12); }
+
+  .v3-hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; margin-bottom: 8px; }
+  .v3-hist-item { padding: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
+  .v3-hist-meta { font-size: 10px; color: var(--accent); margin-bottom: 3px; }
+  .v3-hist-title { font-size: 11px; color: var(--text); margin-bottom: 6px; word-break: break-word; }
+  .v3-hist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Prevent tabbar clipping at 1440px */
+  header .tagline { display: none; }
+  header .tabbar { flex-shrink: 0; overflow: visible; }
+  header .tabbar .tab { white-space: nowrap; padding: 6px 10px; }
+
+  /* ═══ Responsive 390px Mobile Zero-Overflow Rules ═══ */
+  @media (max-width: 768px) {
+    html, body, .shell, .views-host, .view { max-width: 100vw !important; overflow-x: hidden !important; }
+    header { flex-wrap: wrap !important; padding: 8px 10px !important; gap: 6px !important; height: auto !important; }
+    .tagline { display: none !important; }
+    .tabbar { flex-wrap: wrap !important; width: 100% !important; gap: 4px !important; }
+    .header-right { flex-wrap: wrap !important; width: 100% !important; gap: 4px !important; justify-content: flex-start !important; }
+    main { display: flex !important; flex-direction: column !important; height: auto !important; overflow: visible !important; }
+    .splitter { display: none !important; }
+    .panel { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+    .v3-split-grid { grid-template-columns: 1fr !important; }
+    .v3-bar-actions { margin-left: 0 !important; }
+    .output-actions, .row { flex-wrap: wrap !important; }
+    .v3-pill { white-space: normal !important; word-break: break-word !important; }
+    .output-content { word-break: break-word !important; white-space: pre-wrap !important; }
+  }
 </style>
 </head>
 <body>
@@ -1243,6 +1521,49 @@
           <button class="qs-btn" onclick="loadQuickStart('refactor')" title="Surgical refactor preserving API">Refactor</button>
           <button class="qs-btn" onclick="loadQuickStart('bugfix')" title="Bug fix with root cause + regression test">Bug Fix</button>
           <button class="qs-btn" onclick="loadQuickStart('ml-infer')" title="ML inference service with eval harness">ML Infer</button>
+        </div>
+
+
+        <!-- v3.0 Live Input Spec Linter -->
+        <div class="v3-linter-panel" id="v3LinterPanel" aria-live="polite">
+          <div class="v3-linter-head">
+            <span class="v3-linter-title">// INPUT SPEC LINTER (ANTI-CHEAT)</span>
+            <span class="v3-spec-score" id="v3SpecScore">Spec Readiness: 5/100 (F)</span>
+          </div>
+          <div class="v3-rule-chips" id="v3LintRules"></div>
+          <div class="v3-lint-patches" id="v3LintPatches"></div>
+          <div id="v3LintIssues"></div>
+        </div>
+
+        <!-- v3.0 Architect Profile, Budget & Gated Guardrails -->
+        <div class="v3-controls" id="v3Controls">
+          <div class="v3-ctrl-row">
+            <label>Profile:
+              <select id="v3ProfileSelect">
+                <option value="claude-code" selected>Claude Code (CLI)</option>
+                <option value="codex">Codex (Sandbox)</option>
+                <option value="cursor">Cursor (IDE)</option>
+                <option value="multi-agent">Multi-Agent (Blind Verifier)</option>
+                <option value="local-llm">Local LLM (Compact)</option>
+              </select>
+            </label>
+            <label>Budget:
+              <select id="v3BudgetSelect">
+                <option value="8000" selected>Full (8k tok)</option>
+                <option value="3000">Balanced (3k tok)</option>
+                <option value="1500">Compact (1.5k tok)</option>
+              </select>
+            </label>
+          </div>
+          <div class="v3-gr-grid">
+            <label><input type="checkbox" id="v3GrAntiHalluc" checked /> Anti-Hallucination</label>
+            <label><input type="checkbox" id="v3GrCachePrefix" checked /> KV-Cache Prefix</label>
+            <label><input type="checkbox" id="v3GrToolHygiene" checked /> Tool Hygiene</label>
+            <label><input type="checkbox" id="v3GrStrictTdd" checked /> Strict TDD</label>
+            <label><input type="checkbox" id="v3GrDecisionGates" checked /> Decision-Gate Schema</label>
+            <label><input type="checkbox" id="v3GrAntiEcho" /> Anti-Echo Verifier</label>
+            <label><input type="checkbox" id="v3GrUiVerify" /> UI Visual Pack</label>
+          </div>
         </div>
 
         <div class="controls">
@@ -1318,17 +1639,18 @@
           <div class="section" id="sec-backend">
             <button type="button" class="section-head" onclick="toggleSection('sec-backend')" aria-expanded="false" aria-controls="sec-backend-body">
               <span>INFERENCE BACKEND</span>
-              <span id="backendBadge" style="color:var(--accent);font-size:10px;">OLLAMA</span>
+              <span id="backendBadge" style="color:var(--green);font-size:10px;">INSTANT v3</span>
               <span class="section-chev">›</span>
             </button>
             <div class="section-body" id="sec-backend-body">
               <div class="backend-toggle">
-                <button class="backend-btn active" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">⚡ Ollama (Local)</button>
+                <button class="backend-btn active" id="btnInstant" onclick="setBackend('instant')" title="Instant Engine v3 (Zero-Latency Local Compiler, default)">⚡ Instant v3</button>
+                <button class="backend-btn" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">⚡ Ollama (Local)</button>
                 <button class="backend-btn" id="btnBrowser" onclick="setBackend('browser')" title="Browser AI (WebGPU): Run WebLLM models in-browser via WebGPU — no server needed.">🧠 Browser AI (WebGPU)</button>
                 <button class="backend-btn" id="btnHF" onclick="setBackend('hf')" title="Hugging Face (Cloud, optional): Route inference to the HF Inference API. Optional API key — never logged.">🤗 Hugging Face</button>
               </div>
 
-              <div class="backend-config visible" id="ollamaConfig">
+              <div class="backend-config" id="ollamaConfig">
                 <div class="row">
                   <select id="ollamaModel">
                     <option value="">— fetching models... —</option>
@@ -1614,7 +1936,52 @@
         </div>
         <div class="panel-meta" id="outputCount">0 chars · ~0 tok</div>
       </div>
+<div class="v3-status-bar" id="v3StatusBar">
+        <span class="v3-pill" id="v3SpecPill">Spec Readiness: 5/100</span>
+        <span class="v3-pill cache" id="v3CachePill">Prefix Cache: 0% · #00000000 · ~0 tok</span>
+        <span class="v3-pill compile" id="v3CompilePill">Compile: 0ms</span>
+        <div class="v3-bar-actions">
+          <button type="button" class="btn btn-ghost btn-small" id="v3SplitToggleBtn" title="Toggle Split KV-Cache Prefix vs Dynamic Suffix View">⇄ SPLIT KV</button>
+          <button type="button" class="btn btn-ghost btn-small" id="v3PolishBtn" title="Stream Local LLM polish on Dynamic Suffix only (Static Prefix locked)">✨ POLISH LLM</button>
+          <button type="button" class="btn btn-ghost btn-small" id="v3ShareLinkBtn" title="Encode task & settings into shareable #pf=... URL">🔗 SHARE</button>
+          <button type="button" class="btn btn-ghost btn-small" id="v3HistoryBtn" title="Open 25-entry v3 History & Diff Drawer">⌖ v3 HISTORY</button>
+          <button type="button" class="btn btn-ghost btn-small" id="v3CmdOpenBtn" title="Command Palette (Ctrl+K / Cmd+K)">⌘K</button>
+        </div>
+      </div>
+      <div class="v3-format-tabs" id="v3FormatTabs" role="tablist" aria-label="Output format switcher">
+        <button type="button" class="v3-fmt-btn active" data-v3-format="markdown">Markdown</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="claude-xml">Claude XML</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="anthropic-json">Anthropic JSON</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="openai-json">OpenAI JSON</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="repo-rules">Repo Rules</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="cli">CLI Command</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="modules">Executable Modules</button>
+        <button type="button" class="v3-fmt-btn" data-v3-format="files">Project Files</button>
+      </div>
+      <div class="v3-polish-panel hidden" id="v3PolishDiffPanel">
+        <div class="v3-polish-head">
+          <span id="v3PolishTelemetry">Ready</span>
+          <span class="v3-val-badge" id="v3PolishValidationBadge">IDLE</span>
+          <button type="button" class="btn btn-amber btn-small" id="v3PolishAbortBtn" disabled>■ ABORT</button>
+          <button type="button" class="btn btn-primary btn-small" id="v3PolishAcceptBtn">✓ ACCEPT</button>
+          <button type="button" class="btn btn-ghost btn-small" id="v3PolishRevertBtn">↺ REVERT</button>
+        </div>
+        <div class="v3-diff-box" id="v3PolishDiffBody"></div>
+      </div>
       <div class="output-area" id="outputArea">
+        <div class="v3-split-view hidden" id="v3SplitView">
+          <div class="v3-cache-badges" id="v3CacheBadges"></div>
+          <div class="v3-split-grid">
+            <div class="v3-split-pane static">
+              <div class="v3-split-pane-head">🔒 [LOCKED STATIC PREFIX — 100% KV-CACHEABLE]</div>
+              <pre class="v3-split-pre" id="v3StaticPrefixPane"></pre>
+            </div>
+            <div class="v3-split-pane dynamic">
+              <div class="v3-split-pane-head">⚡ [DYNAMIC TASK SUFFIX — TASK-SPECIFIC]</div>
+              <pre class="v3-split-pre" id="v3DynamicSuffixPane"></pre>
+            </div>
+          </div>
+        </div>
         <div class="output-placeholder" id="outputPlaceholder">
           <div class="icon">◈</div>
           <p>Output appears here</p>
@@ -2606,7 +2973,7 @@ Hard rules:
 // STATE
 // ═════════════════════════════════════════════════════════════════════════════
 
-let backend     = 'ollama';
+let backend     = 'instant';
 let mode        = 'single';        // 'single' | 'project'
 let pipeline    = null;
 let modelLoaded = false;
@@ -5345,7 +5712,7 @@ document.addEventListener('keydown', (e) => {
   updateOutputMeter();
   updateParamsBadge();
   checkCtxOverflow();
-  fetchOllamaModels();
+  // v3.0: Instant Engine is default — zero Ollama network calls on cold load
   initTestTypesUI();
   // Task 4: restore sandbox settings (autoload default-enabled, max-iter 2).
   try { sandboxLoadSettings(); } catch (e) {}
@@ -10592,5 +10959,39 @@ function afInitSplitter() {
 })();
 
 </script>
+
+<!-- v3.0 Command Palette (Ctrl+K / Cmd+K) -->
+<div class="v3-modal hidden" id="v3CmdPalette" role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div class="v3-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="color:var(--accent);font-size:11px;font-weight:700;">⌘K COMMAND PALETTE</span>
+      <button type="button" class="btn btn-ghost btn-small" id="v3CmdCloseBtn">ESC</button>
+    </div>
+    <input type="text" class="v3-cmd-input" id="v3CmdInput" placeholder="Type a command (Forge, Anthropic, Split KV, Polish, Share...)" />
+    <div class="v3-cmd-list" id="v3CmdList"></div>
+  </div>
+</div>
+
+<!-- v3.0 25-Entry History & Line Diff Drawer -->
+<div class="v3-modal hidden" id="v3HistoryDrawer" role="dialog" aria-modal="true" aria-label="v3 History Drawer">
+  <div class="v3-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="color:var(--accent);font-size:11px;font-weight:700;">⌖ v3 RUN HISTORY (25-ENTRY LRU + LCS DIFF)</span>
+      <button type="button" class="btn btn-ghost btn-small" id="v3HistoryCloseBtn">✕ CLOSE</button>
+    </div>
+    <div class="v3-hist-list" id="v3HistoryList"></div>
+    <div class="v3-diff-box" id="v3HistoryDiff">Select "Diff vs Current" on any run to inspect line-by-line changes.</div>
+  </div>
+</div>
+
+<script src="./engine/pf-analyzer.js"></script>
+<script src="./engine/pf-linter.js"></script>
+<script src="./engine/pf-modules.js"></script>
+<script src="./engine/pf-diff.js"></script>
+<script src="./engine/pf-exporters.js"></script>
+<script src="./engine/pf-compiler.js"></script>
+<script src="./engine/pf-polish.js"></script>
+<script src="./prompt-forge-engine.js"></script>
+<script src="./engine/pf-ui.js"></script>
 </body>
 </html>
