@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PROMPT FORGE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23080c0f%27/%3E%3Cpath d=%27M7 8h18v4H11v4h10v4H11v6H7V8z%27 fill=%27%2300c8ff%27/%3E%3C/svg%3E">
+<script src="./prompt-forge-engine.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
 
@@ -1182,6 +1184,169 @@
     #taskInput { height: 100px; }
     .btn-primary { font-size: 12px; padding: 10px; }
   }
+
+  /* ── PromptForge v2.0 Dec 2026 Upgrades ── */
+  .guardrail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .gr-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: rgba(0, 200, 255, 0.03);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .gr-chip:hover { border-color: var(--accent); background: rgba(0, 200, 255, 0.08); }
+  .gr-chip input[type="checkbox"] { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .score-pill, .latency-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .score-pill {
+    color: var(--green);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    background: rgba(0, 255, 136, 0.08);
+  }
+  .latency-pill {
+    color: var(--accent);
+    border: 1px solid rgba(0, 200, 255, 0.4);
+    background: rgba(0, 200, 255, 0.08);
+  }
+  .instant-card {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--text);
+    padding: 8px 10px;
+    border: 1px solid rgba(0, 255, 136, 0.35);
+    background: rgba(0, 255, 136, 0.05);
+    border-radius: 3px;
+  }
+  .instant-card strong { color: var(--green); }
+  .refine-textarea {
+    width: 100%;
+    min-height: 92px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 9px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    resize: vertical;
+  }
+  .refine-textarea:focus { outline: none; border-color: var(--accent); }
+
+
+  /* Header layout polish so all 3 tabs stay unclipped at 1280-1440px */
+  @media (max-width: 1560px) {
+    .tagline { display: none; }
+    .tabbar { flex-shrink: 0; }
+    .tab { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+    .header-right { gap: 5px; }
+    .header-right .btn-small { padding: 4px 7px; font-size: 10px; }
+  }
+
+
+  /* ── PromptForge v2.1 Production Upgrades ── */
+  .cache-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    color: var(--amber);
+    border: 1px solid rgba(255, 184, 0, 0.4);
+    background: rgba(255, 184, 0, 0.08);
+  }
+  .cmp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .cmp-card {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .cmp-card h4 { margin: 0 0 6px 0; color: var(--accent); font-size: 12px; }
+  .cmp-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .cmp-diff-list { margin: 6px 0 0 0; padding-left: 16px; color: var(--text); font-size: 10.5px; line-height: 1.5; max-height: 180px; overflow-y: auto; }
+  .cmp-delta-bar {
+    margin-top: 10px; padding: 8px 10px; border-radius: 3px;
+    border: 1px solid rgba(0, 200, 255, 0.35); background: rgba(0, 200, 255, 0.06);
+    font-family: var(--mono); font-size: 11px; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .mcp-report {
+    margin-top: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 3px;
+    background: var(--bg); font-family: var(--mono); font-size: 11px; line-height: 1.55;
+    max-height: 210px; overflow-y: auto;
+  }
+  .mcp-issue-high { color: var(--red); }
+  .mcp-issue-warn { color: var(--amber); }
+  .mcp-ok { color: var(--green); }
+  .lib-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 3px;
+    background: var(--bg); margin-bottom: 6px; font-family: var(--mono); font-size: 11px;
+  }
+  .lib-item:hover { border-color: var(--accent); }
+  .cmd-list { margin-top: 8px; max-height: 300px; overflow-y: auto; }
+  .cmd-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 3px;
+    margin-bottom: 5px; background: var(--bg); cursor: pointer;
+    font-family: var(--mono); font-size: 11.5px; color: var(--text);
+  }
+  .cmd-item:hover, .cmd-item.selected { border-color: var(--accent); background: rgba(0, 200, 255, 0.1); color: #fff; }
+  .cmd-kbd { font-size: 10px; color: var(--muted-hi); border: 1px solid var(--border); padding: 1px 5px; border-radius: 2px; }
+  .output-actions { flex-wrap: wrap; gap: 5px; }
+
+
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid rgba(0, 200, 255, 0.45);
+    border-radius: 6px;
+    box-shadow: 0 20px 64px rgba(0, 0, 0, 0.88);
+    overflow: hidden;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    color: var(--accent);
+  }
+
 </style>
 </head>
 <body>
@@ -1203,6 +1368,7 @@
         <span id="tokrateText">0 tok/s</span>
       </div>
       <button class="btn btn-ghost btn-small" id="meshShareBtn" onclick="meshTogglePanel()" title="AutoNet Mesh-Sync: Share this assembly session with other developers on your LAN (optional, off by default)."><span class="mesh-pulse" aria-hidden="true"></span>⤴ SHARE</button>
+      <button class="btn btn-ghost btn-small" id="cmdPaletteBtn" onclick="openCmdPalette()" title="Command Palette (Cmd/Ctrl+K)">⌘K</button>
       <button class="btn btn-ghost btn-small" onclick="openHelp()" title="Keyboard shortcuts (?)">? HELP</button>
       <button class="btn btn-ghost btn-small" id="tipsBtn" onclick="openTips()" title="Curated agentic-coding best practices (planning, verification, orchestration, context, security, human-in-the-loop, cost, scope discipline).">📚 BEST PRACTICES</button>
       <button class="btn btn-ghost btn-small" onclick="exportWorkspace()" title="Export everything (settings, history, custom prompt) as .json">↑ EXPORT</button>
@@ -1236,13 +1402,13 @@
 
         <div class="quickstart-bar" id="quickstartBar">
           <span class="quickstart-label">QUICK START:</span>
-          <button class="qs-btn" onclick="loadQuickStart('rest-api')" title="REST API with auth, validation, tests">REST API</button>
-          <button class="qs-btn" onclick="loadQuickStart('react-app')" title="React SPA with state, routing, tests">React App</button>
-          <button class="qs-btn" onclick="loadQuickStart('cli-tool')" title="CLI tool with flags, I/O, tests">CLI Tool</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('rest-api')" title="REST API with auth, validation, tests">REST API</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('react-app')" title="React SPA with state, routing, tests">React App</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('cli-tool')" title="CLI tool with flags, I/O, tests">CLI Tool</button>
           <button class="qs-btn" onclick="loadQuickStart('data-pipeline')" title="ETL pipeline with schema, idempotency">Data Pipeline</button>
           <button class="qs-btn" onclick="loadQuickStart('refactor')" title="Surgical refactor preserving API">Refactor</button>
           <button class="qs-btn" onclick="loadQuickStart('bugfix')" title="Bug fix with root cause + regression test">Bug Fix</button>
-          <button class="qs-btn" onclick="loadQuickStart('ml-infer')" title="ML inference service with eval harness">ML Infer</button>
+          <button class="qs-btn example-chip" onclick="loadQuickStart('ml-infer')" title="ML inference service with eval harness">ML Infer</button>
         </div>
 
         <div class="controls">
@@ -1265,8 +1431,37 @@
             </div>
           </div>
 
+          <!-- TARGET AGENT & DEC 2026 GUARDRAILS -->
+          <div class="section open" id="sec-guardrails">
+            <button type="button" class="section-head" onclick="toggleSection('sec-guardrails')" aria-expanded="true" aria-controls="sec-guardrails-body">
+              <span>DEC 2026 AGENTIC ENGINE</span>
+              <span id="guardrailsBadge" style="color:var(--green);font-size:10px;">6/6 ACTIVE</span>
+              <span class="section-chev">›</span>
+            </button>
+            <div class="section-body" id="sec-guardrails-body">
+              <div style="margin-bottom:6px;">
+                <label for="targetAgentSel" style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted-hi);margin-bottom:3px;">TARGET AGENT PROFILE</label>
+                <select id="targetAgentSel" onchange="saveV2Prefs()">
+                  <option value="claude-code" selected>Claude Code (Anthropic)</option>
+                  <option value="codex">Codex / OpenCode CLI</option>
+                  <option value="cursor">Cursor / Windsurf IDE Agent</option>
+                  <option value="multi-agent">Multi-Agent Mesh (AWT / AgentMesh-X)</option>
+                  <option value="local-llm">Compact Local LLM (Ollama / vLLM / llama.cpp)</option>
+                </select>
+              </div>
+              <div class="guardrail-grid">
+                <label class="gr-chip" title="Evidence grounding, read-before-edit, [UNVERIFIED] abstention rule"><input type="checkbox" id="gr-antiHallucination" checked onchange="saveV2Prefs()"><span>Anti-Hallucination</span></label>
+                <label class="gr-chip" title="Static invariants first, dynamic diff last for KV-cache reuse"><input type="checkbox" id="gr-cachePrefix" checked onchange="saveV2Prefs()"><span>Cache-Prefix Order</span></label>
+                <label class="gr-chip" title="Batch reads, script tool chains, compact large tool outputs"><input type="checkbox" id="gr-progTools" checked onchange="saveV2Prefs()"><span>Programmatic Tools</span></label>
+                <label class="gr-chip" title="Failing tests first, real imports, ban tautological mocks"><input type="checkbox" id="gr-strictTdd" checked onchange="saveV2Prefs()"><span>Strict Red→Green TDD</span></label>
+                <label class="gr-chip" title="Option scoring, <0.80 confidence gate, HITL approval"><input type="checkbox" id="gr-decisionGates" checked onchange="saveV2Prefs()"><span>Decision Gates</span></label>
+                <label class="gr-chip" title="Architect/Implementer/Verifier split + missing-info check"><input type="checkbox" id="gr-antiEcho" checked onchange="saveV2Prefs()"><span>Anti-Echo Multi-Agent</span></label>
+              </div>
+            </div>
+          </div>
+
           <!-- TEMPLATE -->
-          <div class="section" id="sec-template">
+          <div class="section open" id="sec-template">
             <button type="button" class="section-head" onclick="toggleSection('sec-template')" aria-expanded="false" aria-controls="sec-template-body">
               <span>TEMPLATE</span>
               <span id="templateBadge" style="color:var(--muted);font-size:10px;">none</span>
@@ -1318,24 +1513,30 @@
           <div class="section" id="sec-backend">
             <button type="button" class="section-head" onclick="toggleSection('sec-backend')" aria-expanded="false" aria-controls="sec-backend-body">
               <span>INFERENCE BACKEND</span>
-              <span id="backendBadge" style="color:var(--accent);font-size:10px;">OLLAMA</span>
+              <span id="backendBadge" style="color:var(--green);font-size:10px;">INSTANT</span>
               <span class="section-chev">›</span>
             </button>
             <div class="section-body" id="sec-backend-body">
               <div class="backend-toggle">
-                <button class="backend-btn active" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">⚡ Ollama (Local)</button>
+                <button class="backend-btn active" id="btnInstant" onclick="setBackend('instant')" title="Instant Engine (<50ms): Deterministic Dec 2026 Agentic Compiler — works offline and on HTTPS with zero wait.">⚡ Instant (&lt;50ms)</button>
+                <button class="backend-btn" id="btnOllama" onclick="setBackend('ollama')" title="Ollama (Local): Use a local Ollama server as the inference backend.">🦙 Ollama (Local)</button>
                 <button class="backend-btn" id="btnBrowser" onclick="setBackend('browser')" title="Browser AI (WebGPU): Run WebLLM models in-browser via WebGPU — no server needed.">🧠 Browser AI (WebGPU)</button>
                 <button class="backend-btn" id="btnHF" onclick="setBackend('hf')" title="Hugging Face (Cloud, optional): Route inference to the HF Inference API. Optional API key — never logged.">🤗 Hugging Face</button>
               </div>
 
-              <div class="backend-config visible" id="ollamaConfig">
+              <div class="backend-config visible" id="instantConfig">
+                <div class="instant-card"><strong>⚡ INSTANT COMPILER ACTIVE</strong> · Zero-hang Dec 18, 2026 agentic synthesis (&lt;50ms). Works offline, on file://, and on Vercel HTTPS without downloading multi-GB weights.</div>
+                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--muted-hi);cursor:pointer;"><input type="checkbox" id="autoFallbackInstant" checked style="accent-color:var(--accent);"> Auto-fallback to Instant if Ollama / WebGPU / HF is offline</label>
+              </div>
+
+              <div class="backend-config" id="ollamaConfig">
                 <div class="row">
                   <select id="ollamaModel">
                     <option value="">— fetching models... —</option>
                   </select>
                   <button class="btn btn-ghost btn-small" onclick="fetchOllamaModels()" title="Refresh models">↻</button>
                 </div>
-                <input type="text" id="ollamaUrl" value="/ollama" placeholder="Ollama base URL" />
+                <input type="text" id="ollamaUrl" value="http://localhost:11434" placeholder="Ollama base URL" />
               </div>
 
               <div class="backend-config" id="browserConfig">
@@ -1612,6 +1813,9 @@
           <button class="active" id="viewRaw" onclick="setOutputView('raw')">RAW</button>
           <button id="viewFiles" onclick="setOutputView('files')">FILES</button>
         </div>
+        <span class="latency-pill" id="latencyPill" style="display:none">⚡ 0ms</span>
+        <span class="score-pill" id="scorePill" style="display:none">SCORE 0</span>
+        <span class="cache-pill" id="cachePill" style="display:none">CACHE 0%</span>
         <div class="panel-meta" id="outputCount">0 chars · ~0 tok</div>
       </div>
       <div class="output-area" id="outputArea">
@@ -1631,6 +1835,11 @@
         <button class="btn btn-ghost btn-small" onclick="downloadJson()" title="Download .JSON: Save the generated output as a JSON file.">↓ .JSON</button>
         <button class="btn btn-amber btn-small" id="zipBtn" onclick="downloadZip()" style="display:none" title="Download .ZIP: Download the complete project package as a .zip archive.">▣ DOWNLOAD .ZIP</button>
         <button class="btn btn-ghost btn-small" onclick="validateOutput()" title="Validate: Check the generated output against the required structure and guardrails.">✓ VALIDATE</button>
+        <button class="btn btn-ghost btn-small" id="compareBtn" onclick="openCompare()" title="Side-by-Side A/B Target Profile & Guardrail Comparator">⚖ A/B COMPARE</button>
+        <button class="btn btn-ghost btn-small" id="mcpLinterBtn" onclick="openMcpLinter()" title="Import & lint MCP JSON tool schemas for bloat and HITL safety">🔌 MCP LINTER</button>
+        <button class="btn btn-ghost btn-small" id="savePromptBtn" onclick="saveToLibrary()" title="Save forged prompt to persistent local library">★ SAVE</button>
+        <button class="btn btn-ghost btn-small" id="libraryBtn" onclick="openLibrary()" title="Open saved prompt library">📚 LIBRARY</button>
+        <button class="btn btn-ghost btn-small" id="shareLinkBtn" onclick="copyShareLink()" title="Encode task, profile, mode & guardrails into a shareable URL hash">🔗 SHARE LINK</button>
         <div class="char-count">
           <span id="outputCharCount"></span>
         </div>
@@ -1671,7 +1880,7 @@
                   <div class="model-pool-source"><span class="src-dot src-ollama"></span>Ollama (local) · <span id="asOllamaCount">0</span></div>
                   <div class="model-pool-list" id="asOllamaPool"></div>
                   <div class="row" style="margin-top:2px;">
-                    <input type="text" id="asOllamaUrl" value="/ollama" placeholder="Ollama base URL" style="flex:1; background:var(--panel); border:1px solid var(--border); border-radius:3px; color:var(--text); font-family:var(--mono); font-size:11px; padding:5px 8px;" />
+                    <input type="text" id="asOllamaUrl" value="http://localhost:11434" placeholder="Ollama base URL" style="flex:1; background:var(--panel); border:1px solid var(--border); border-radius:3px; color:var(--text); font-family:var(--mono); font-size:11px; padding:5px 8px;" />
                     <button class="btn btn-ghost btn-small" onclick="asRefreshModels()" title="Refresh model list">↻</button>
                   </div>
                   <div class="model-pool-source"><span class="src-dot src-browser"></span>Browser AI · WebGPU (in-browser)</div>
@@ -2081,6 +2290,109 @@
 </div>
 
 <!-- VALIDATE MODAL -->
+<!-- A/B COMPARATOR MODAL -->
+<div class="modal" id="compareModal" onclick="if(event.target===this)closeCompare()">
+  <div class="modal-card" style="max-width:860px;width:94%;">
+    <div class="modal-head">
+      <span>⚖ SIDE-BY-SIDE A/B PROFILE COMPARATOR</span>
+      <button class="btn btn-ghost btn-small" onclick="closeCompare()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;">
+        <label style="font-family:var(--mono);font-size:10px;color:var(--muted-hi);">PROFILE A:</label>
+        <select id="cmpProfileA" style="flex:1;min-width:170px;">
+          <option value="claude-code" selected>Claude Code (Anthropic)</option>
+          <option value="codex">Codex / OpenCode CLI</option>
+          <option value="cursor">Cursor / Windsurf IDE</option>
+          <option value="multi-agent">Multi-Agent Mesh</option>
+          <option value="local-llm">Compact Local LLM</option>
+        </select>
+        <label style="font-family:var(--mono);font-size:10px;color:var(--muted-hi);">PROFILE B:</label>
+        <select id="cmpProfileB" style="flex:1;min-width:170px;">
+          <option value="claude-code">Claude Code (Anthropic)</option>
+          <option value="codex">Codex / OpenCode CLI</option>
+          <option value="cursor">Cursor / Windsurf IDE</option>
+          <option value="multi-agent">Multi-Agent Mesh</option>
+          <option value="local-llm" selected>Compact Local LLM</option>
+        </select>
+        <button class="btn btn-primary btn-small" id="runCompareBtn" onclick="runCompare()">⚡ COMPARE</button>
+      </div>
+      <div id="compareBody" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MCP TOOL-SCHEMA LINTER MODAL -->
+<div class="modal" id="mcpModal" onclick="if(event.target===this)closeMcpLinter()">
+  <div class="modal-card" style="max-width:740px;width:92%;">
+    <div class="modal-head">
+      <span>🔌 MCP TOOL-SCHEMA IMPORTER &amp; CONTEXT-HYGIENE LINTER</span>
+      <button class="btn btn-ghost btn-small" onclick="closeMcpLinter()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span style="font-family:var(--mono);font-size:10.5px;color:var(--muted-hi);">Paste an MCP JSON tool manifest to lint token bloat, missing descriptions &amp; unsafe destructive tools.</span>
+        <button class="btn btn-ghost btn-small" id="mcpLoadSampleBtn" onclick="loadSampleMcp()">📋 Load Sample Manifest</button>
+      </div>
+      <textarea class="refine-textarea" id="mcpInput" style="min-height:130px;" placeholder='{"tools": [{"name": "read_file", "description": "...", "inputSchema": {...}}]}'></textarea>
+      <div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px;">
+        <button class="btn btn-ghost btn-small" onclick="clearMcpContext()">Clear Active MCP</button>
+        <button class="btn btn-ghost btn-small" id="mcpLintBtn" onclick="runMcpLint()">🔍 LINT MANIFEST</button>
+        <button class="btn btn-primary btn-small" id="mcpInjectBtn" onclick="injectMcpIntoPrompt()">⚡ INJECT INTO PROMPT</button>
+      </div>
+      <div class="mcp-report" id="mcpReport" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PERSISTENT PROMPT LIBRARY MODAL -->
+<div class="modal" id="libraryModal" onclick="if(event.target===this)closeLibrary()">
+  <div class="modal-card" style="max-width:680px;width:92%;">
+    <div class="modal-head">
+      <span>📚 PERSISTENT PROMPT LIBRARY</span>
+      <button class="btn btn-ghost btn-small" onclick="closeLibrary()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="libSearch" oninput="renderLibrary()" placeholder="Filter saved prompts by title, task, or profile..." style="width:100%;margin-bottom:8px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:6px 9px;font-family:var(--mono);font-size:11px;" />
+      <div id="libraryBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE MODAL (Cmd/Ctrl+K) -->
+<div class="modal" id="cmdModal" onclick="if(event.target===this)closeCmdPalette()">
+  <div class="modal-card" style="max-width:560px;width:92%;">
+    <div class="modal-head">
+      <span>⌘K COMMAND PALETTE</span>
+      <button class="btn btn-ghost btn-small" onclick="closeCmdPalette()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="cmdSearch" oninput="renderCmdList()" onkeydown="cmdKeydown(event)" placeholder="Type a command (e.g. MCP, Compare, Library, Share, Codex, Project)..." style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:8px 10px;font-family:var(--mono);font-size:12px;" />
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REFINE MODAL -->
+<div class="modal" id="refineModal" onclick="if(event.target===this)closeRefine()">
+  <div class="modal-card" style="max-width:600px;">
+    <div class="modal-head">
+      <span>↻ REFINE GENERATED PROMPT</span>
+      <button class="btn btn-ghost btn-small" onclick="closeRefine()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted-hi);margin-bottom:8px;">
+        Describe what to tighten, add, or constrain (e.g., "Add SOC2 audit logging and cap memory at 256MB"). Instant Engine applies refinements in &lt;20ms.
+      </div>
+      <textarea class="refine-textarea" id="refineInput" placeholder="Enter refinement instructions..."></textarea>
+      <div class="row" style="margin-top:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost btn-small" onclick="closeRefine()">Cancel</button>
+        <button class="btn btn-primary btn-small" id="applyRefineBtn" onclick="applyRefine()">⚡ APPLY REFINEMENT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="validateModal" onclick="if(event.target===this)closeValidate()">
   <div class="modal-box">
     <div class="modal-head">
@@ -2197,6 +2509,12 @@ All tests green before declaring done.
 
 ### Step 5 — Deliver
 Complete files only. No truncation. No \`# ... rest of file\`. No TODO comments. No mock returns. No placeholders.
+
+## ANTI-HALLUCINATION & EVIDENCE GROUNDING (DEC 2026)
+[Read-before-edit, [UNVERIFIED — INSPECT FIRST] abstention rule, zero fabricated APIs/files/metrics, exact verification commands.]
+
+## PROGRAMMATIC TOOL CALLING, CACHE-PREFIX & DECISION GATES
+[Keep static rules in stable prefix; batch/script tool calls; require confidence >= 0.80 and HITL approval for irreversible actions.]
 
 ## GUARDRAILS — HARD STOPS
 [6–10 STOP conditions derived from the specific failure modes and anti-patterns of THIS task. Format:
@@ -2606,7 +2924,7 @@ Hard rules:
 // STATE
 // ═════════════════════════════════════════════════════════════════════════════
 
-let backend     = 'ollama';
+let backend     = 'instant';
 let mode        = 'single';        // 'single' | 'project'
 let pipeline    = null;
 let modelLoaded = false;
@@ -3380,14 +3698,20 @@ function computeConsensusVerdict(verdicts) {
 
 window.setBackend = function(b) {
   backend = b;
+  const btnInst = document.getElementById('btnInstant');
+  const instCfg = document.getElementById('instantConfig');
+  if (btnInst) btnInst.classList.toggle('active', b === 'instant');
   document.getElementById('btnOllama').classList.toggle('active', b === 'ollama');
   document.getElementById('btnBrowser').classList.toggle('active', b === 'browser');
   document.getElementById('btnHF').classList.toggle('active', b === 'hf');
+  if (instCfg) instCfg.classList.toggle('visible', b === 'instant');
   ollamaConfig.classList.toggle('visible', b === 'ollama');
   browserConfig.classList.toggle('visible', b === 'browser');
   if (hfConfig) hfConfig.classList.toggle('visible', b === 'hf');
   const badge = document.getElementById('backendBadge');
-  if (badge) badge.textContent = b === 'ollama' ? 'OLLAMA' : (b === 'hf' ? 'HUGGINGFACE' : 'WEBGPU');
+  if (badge) badge.textContent = b === 'instant' ? 'INSTANT' : (b === 'ollama' ? 'OLLAMA' : (b === 'hf' ? 'HUGGINGFACE' : 'WEBGPU'));
+  if (b === 'instant') { setStatus('live', 'INSTANT READY · DEC 2026'); }
+  if (b === 'ollama') { fetchOllamaModels().catch(function(){}); }
   clearErr();
   const banner = document.getElementById('fileProtoBanner');
   if (banner) banner.style.display =
@@ -3413,7 +3737,7 @@ window.fetchOllamaModels = async function() {
   const sel  = document.getElementById('ollamaModel');
   clearErr();
   try {
-    const res  = await fetch(base + '/api/tags', { signal: AbortSignal.timeout(4000) });
+    const res  = await fetch(base + '/api/tags', { signal: AbortSignal.timeout(1500) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const models = (data.models || []).sort((a,b) => a.name.localeCompare(b.name));
@@ -3730,16 +4054,447 @@ taskInput.addEventListener('input', checkCtxOverflowDebounced);
 document.getElementById('maxTokens').addEventListener('input', checkCtxOverflow);
 document.getElementById('numCtx').addEventListener('input', checkCtxOverflow);
 
-// Refine — re-forge using prior output as additional context
+
+window.getGuardrails = function() {
+  const chk = (id) => { const el = document.getElementById(id); return el ? !!el.checked : true; };
+  return {
+    antiHallucination: chk('gr-antiHallucination'),
+    cachePrefix: chk('gr-cachePrefix'),
+    progTools: chk('gr-progTools'),
+    strictTdd: chk('gr-strictTdd'),
+    decisionGates: chk('gr-decisionGates'),
+    antiEcho: chk('gr-antiEcho'),
+  };
+};
+
+window.saveV2Prefs = function() {
+  const gr = window.getGuardrails();
+  const activeCount = Object.values(gr).filter(Boolean).length;
+  const badge = document.getElementById('guardrailsBadge');
+  if (badge) badge.textContent = activeCount + '/6 ACTIVE';
+  const targetSel = document.getElementById('targetAgentSel');
+  try {
+    localStorage.setItem('pf.v2.prefs', JSON.stringify({
+      guardrails: gr,
+      targetAgent: targetSel ? targetSel.value : 'claude-code',
+    }));
+  } catch {}
+};
+
+let activeMcpFragment = '';
+function updateScoreAndLatency(ms, raw) {
+  const lp = document.getElementById('latencyPill');
+  const sp = document.getElementById('scorePill');
+  if (lp) { lp.textContent = '⚡ ' + ms + 'ms'; lp.style.display = ''; }
+  if (sp && window.PromptForgeEngine) {
+    const q = window.PromptForgeEngine.scorePrompt(raw);
+    sp.textContent = 'SCORE ' + q.score + ' · ' + q.grade;
+    sp.style.display = '';
+    sp.title = q.breakdown.map(b => (b.pass ? '✓ ' : '✗ ') + b.label + ' (' + b.points + '/' + b.max + ')').join('\n');
+  }
+  const cp = document.getElementById('cachePill');
+  if (cp && window.PromptForgeEngine && window.PromptForgeEngine.analyzeCachePrefix) {
+    const c = window.PromptForgeEngine.analyzeCachePrefix(raw);
+    cp.textContent = 'CACHE ' + c.cacheHitRatio + '% · ~' + c.totalTokens + ' tok';
+    cp.style.display = '';
+    cp.title = 'Static cacheable prefix: ~' + c.staticPrefixTokens + ' tok (' + c.cacheHitRatio + '%) · Dynamic task tail: ~' + c.dynamicTokens + ' tok';
+  }
+}
+
+async function runInstant(userText, refinement) {
+  if (!window.PromptForgeEngine) throw new Error('PromptForgeEngine failed to load.');
+  const targetSel = document.getElementById('targetAgentSel');
+  const res = window.PromptForgeEngine.compile(userText, {
+    mode,
+    targetAgent: targetSel ? targetSel.value : 'claude-code',
+    template: document.getElementById('templateSel').value || '',
+    guardrails: window.getGuardrails(),
+    testTypes: typeof testTypes !== 'undefined' ? testTypes : undefined,
+    refinement: refinement || '',
+    mcpFragment: activeMcpFragment || '',
+  });
+  showOutput(res.output);
+  updateScoreAndLatency(res.ms, res.output);
+  return res;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRefine(); });
+window.closeRefine = function() {
+  const m = document.getElementById('refineModal');
+  if (m) m.classList.remove('visible');
+};
+
 window.refine = function() {
   if (!lastOutput) { toast('Nothing to refine'); return; }
-  const orig = taskInput.value.trim();
-  const refined =
-    `${orig}\n\n---\nPREVIOUS FORGE OUTPUT (refine this — keep what works, fix what's weak, fill any [CONFIRM WITH USER] placeholders if you reasonably can):\n\n${lastOutput}`;
-  taskInput.value = refined;
-  updateInputMeter();
-  forge();
+  const m = document.getElementById('refineModal');
+  const inp = document.getElementById('refineInput');
+  if (m && inp) {
+    inp.value = '';
+    m.classList.add('visible');
+    setTimeout(() => inp.focus(), 30);
+    return;
+  }
 };
+
+window.applyRefine = async function() {
+  const inp = document.getElementById('refineInput');
+  const delta = (inp ? inp.value : '').trim();
+  closeRefine();
+  if (!delta) { toast('Enter a refinement instruction'); return; }
+  const baseTask = lastTaskText || taskInput.value.trim();
+  if (!baseTask) return;
+  if (backend === 'instant') {
+    const res = await runInstant(baseTask, delta);
+    lastOutput = getRawOutput();
+    applyTint();
+    updateViewToggleVisibility();
+    setStatus('live', 'REFINED · ' + res.ms + 'ms');
+    toast('Prompt refined in ' + res.ms + 'ms');
+  } else {
+    taskInput.value = baseTask + '\n\nRefinement: ' + delta;
+    updateInputMeter();
+    forge();
+  }
+};
+
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+// PROMPTFORGE v2.1 — A/B COMPARATOR, MCP LINTER, LIBRARY, SHARE URL, CMD+K
+// ═════════════════════════════════════════════════════════════════════════════
+
+let lastCompareResult = null;
+
+window.openCompare = function() {
+  const m = document.getElementById('compareModal');
+  if (!m) return;
+  m.classList.add('visible');
+  runCompare();
+};
+window.closeCompare = function() {
+  const m = document.getElementById('compareModal');
+  if (m) m.classList.remove('visible');
+};
+window.runCompare = function() {
+  const body = document.getElementById('compareBody');
+  const task = taskInput.value.trim() || lastTaskText || 'Build a Python FastAPI service with PostgreSQL and Redis.';
+  const pA = document.getElementById('cmpProfileA').value;
+  const pB = document.getElementById('cmpProfileB').value;
+  const res = window.PromptForgeEngine.compareProfiles(task, pA, pB, {
+    mode: 'single',
+    template: document.getElementById('templateSel').value || '',
+    guardrails: window.getGuardrails(),
+    mcpFragment: activeMcpFragment || '',
+  });
+  lastCompareResult = res;
+  const tokSign = res.delta.tokenDelta >= 0 ? '+' : '';
+  const scoreSign = res.delta.scoreDelta >= 0 ? '+' : '';
+  body.innerHTML =
+    '<div class="cmp-delta-bar">' +
+      '<span><b>DELTA (B vs A):</b> SCORE ' + scoreSign + res.delta.scoreDelta + ' · TOK ' + tokSign + res.delta.tokenDelta + ' · CACHE ' + (res.delta.cacheDelta >= 0 ? '+' : '') + res.delta.cacheDelta + '%</span>' +
+      '<span style="display:flex;gap:6px;">' +
+        '<button class="btn btn-ghost btn-small" id="cmpUseABtn" onclick="applyCompareChoice(\'a\')">Use A (' + escapeHtml(pA) + ')</button>' +
+        '<button class="btn btn-primary btn-small" id="cmpUseBBtn" onclick="applyCompareChoice(\'b\')">Use B (' + escapeHtml(pB) + ')</button>' +
+      '</span>' +
+    '</div>' +
+    '<div class="cmp-grid">' +
+      '<div class="cmp-card"><h4>A: ' + escapeHtml(res.a.label) + '</h4>' +
+        '<div class="cmp-metrics"><span class="score-pill">SCORE ' + res.a.score + ' · ' + res.a.grade + '</span><span class="cache-pill">CACHE ' + res.a.cacheRatio + '% · ' + res.a.tokens + ' TOK</span></div>' +
+        '<div style="color:var(--muted-hi);font-size:10px;">UNIQUE STRUCTURAL DIFFS IN A:</div>' +
+        '<ul class="cmp-diff-list">' + (res.delta.uniqueToA.length ? res.delta.uniqueToA.map(l => '<li>' + escapeHtml(l.slice(0, 120)) + '</li>').join('') : '<li>Identical lines</li>') + '</ul>' +
+      '</div>' +
+      '<div class="cmp-card"><h4>B: ' + escapeHtml(res.b.label) + '</h4>' +
+        '<div class="cmp-metrics"><span class="score-pill">SCORE ' + res.b.score + ' · ' + res.b.grade + '</span><span class="cache-pill">CACHE ' + res.b.cacheRatio + '% · ' + res.b.tokens + ' TOK</span></div>' +
+        '<div style="color:var(--muted-hi);font-size:10px;">UNIQUE STRUCTURAL DIFFS IN B:</div>' +
+        '<ul class="cmp-diff-list">' + (res.delta.uniqueToB.length ? res.delta.uniqueToB.map(l => '<li>' + escapeHtml(l.slice(0, 120)) + '</li>').join('') : '<li>Identical lines</li>') + '</ul>' +
+      '</div>' +
+    '</div>';
+};
+window.applyCompareChoice = function(side) {
+  if (!lastCompareResult) return;
+  const pick = side === 'b' ? lastCompareResult.b : lastCompareResult.a;
+  const sel = document.getElementById('targetAgentSel');
+  if (sel) sel.value = pick.profile;
+  saveV2Prefs();
+  showOutput(pick.output);
+  lastOutput = pick.output;
+  applyTint();
+  updateScoreAndLatency(pick.ms, pick.output);
+  refineBtn.disabled = false;
+  closeCompare();
+  toast('Applied ' + pick.label + ' profile');
+};
+
+// MCP Tool-Schema Linter
+window.openMcpLinter = function() {
+  const m = document.getElementById('mcpModal');
+  if (m) m.classList.add('visible');
+};
+window.closeMcpLinter = function() {
+  const m = document.getElementById('mcpModal');
+  if (m) m.classList.remove('visible');
+};
+window.loadSampleMcp = function() {
+  const inp = document.getElementById('mcpInput');
+  if (inp && window.PromptForgeEngine) {
+    inp.value = JSON.stringify(window.PromptForgeEngine.SAMPLE_MCP_MANIFEST, null, 2);
+    runMcpLint();
+  }
+};
+window.runMcpLint = function() {
+  const inp = document.getElementById('mcpInput');
+  const repEl = document.getElementById('mcpReport');
+  if (!inp || !repEl || !window.PromptForgeEngine) return null;
+  const rep = window.PromptForgeEngine.lintMcpManifest(inp.value);
+  repEl.style.display = 'block';
+  if (!rep.valid) {
+    repEl.innerHTML = '<div class="mcp-issue-high">✗ ' + escapeHtml(rep.error) + '</div>';
+    return null;
+  }
+  const lines = [
+    '<div class="mcp-ok">✓ Valid MCP Manifest · ' + rep.toolCount + ' tools · ~' + rep.estimatedTokens + ' tok (bloat: ' + rep.bloatLevel + ')</div>',
+    '<div>Read-only/safe tools: ' + (rep.safeTools.length ? escapeHtml(rep.safeTools.join(', ')) : 'none') + '</div>',
+    '<div class="mcp-issue-high">Destructive/HITL tools: ' + (rep.destructiveTools.length ? escapeHtml(rep.destructiveTools.join(', ')) : 'none') + '</div>',
+  ];
+  for (const iss of rep.issues) {
+    lines.push('<div class="' + (iss.severity === 'high' ? 'mcp-issue-high' : 'mcp-issue-warn') + '">[' + iss.severity.toUpperCase() + '] ' + escapeHtml(iss.tool) + ': ' + escapeHtml(iss.message) + '</div>');
+  }
+  repEl.innerHTML = lines.join('');
+  return rep;
+};
+window.injectMcpIntoPrompt = async function() {
+  const rep = runMcpLint();
+  if (!rep || !rep.valid) { toast('Fix MCP JSON errors before injecting'); return; }
+  activeMcpFragment = rep.promptFragment;
+  closeMcpLinter();
+  if (!taskInput.value.trim()) {
+    taskInput.value = 'Orchestrate MCP tools safely with programmatic batching and HITL approval gates.';
+    updateInputMeter();
+  }
+  await forge();
+  toast('Injected ' + rep.toolCount + ' MCP tools & HITL gates into prompt');
+};
+window.clearMcpContext = function() {
+  activeMcpFragment = '';
+  const repEl = document.getElementById('mcpReport');
+  if (repEl) { repEl.style.display = 'none'; repEl.innerHTML = ''; }
+  toast('Cleared active MCP schema context');
+};
+
+// Persistent Prompt Library
+const LS_LIBRARY = 'pf.library.v1';
+function loadLibrary() {
+  try { return JSON.parse(localStorage.getItem(LS_LIBRARY) || '[]'); } catch { return []; }
+}
+function persistLibrary(items) {
+  try { localStorage.setItem(LS_LIBRARY, JSON.stringify(items.slice(0, 50))); } catch {}
+}
+window.saveToLibrary = function() {
+  const raw = getRawOutput();
+  const task = taskInput.value.trim() || lastTaskText;
+  if (!raw.trim() || !task) { toast('Forge a prompt first before saving'); return; }
+  const items = loadLibrary();
+  const title = task.split(/[.!?\n]/)[0].slice(0, 64);
+  items.unshift({
+    id: 'lib_' + Date.now(),
+    ts: Date.now(),
+    title,
+    task,
+    mode,
+    targetAgent: document.getElementById('targetAgentSel')?.value || 'claude-code',
+    template: document.getElementById('templateSel')?.value || '',
+    guardrails: window.getGuardrails(),
+    output: raw,
+  });
+  persistLibrary(items);
+  openLibrary();
+  toast('Saved to Persistent Library');
+};
+window.openLibrary = function() {
+  renderLibrary();
+  const m = document.getElementById('libraryModal');
+  if (m) m.classList.add('visible');
+};
+window.closeLibrary = function() {
+  const m = document.getElementById('libraryModal');
+  if (m) m.classList.remove('visible');
+};
+window.renderLibrary = function() {
+  const body = document.getElementById('libraryBody');
+  const q = (document.getElementById('libSearch')?.value || '').trim().toLowerCase();
+  if (!body) return;
+  const items = loadLibrary().filter(it => !q || (it.title + ' ' + it.task + ' ' + it.targetAgent).toLowerCase().includes(q));
+  if (!items.length) {
+    body.innerHTML = '<div style="font-family:var(--mono);font-size:11px;color:var(--muted-hi);padding:12px;">No saved prompts yet. Click ★ SAVE after forging a prompt.</div>';
+    return;
+  }
+  body.innerHTML = items.map(it =>
+    '<div class="lib-item">' +
+      '<div style="flex:1;min-width:0;">' +
+        '<div style="color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(it.title) + '</div>' +
+        '<div style="color:var(--muted-hi);font-size:10px;">' + escapeHtml(it.targetAgent) + ' · ' + escapeHtml(it.mode) + ' · ' + new Date(it.ts).toLocaleString() + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:5px;">' +
+        '<button class="btn btn-ghost btn-small" onclick="loadLibraryItem(\'' + it.id + '\')">Load</button>' +
+        '<button class="btn btn-ghost btn-small" onclick="deleteLibraryItem(\'' + it.id + '\')">✕</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+};
+window.loadLibraryItem = function(id) {
+  const it = loadLibrary().find(x => x.id === id);
+  if (!it) return;
+  taskInput.value = it.task;
+  updateInputMeter();
+  if (it.mode) setMode(it.mode);
+  if (it.targetAgent && document.getElementById('targetAgentSel')) document.getElementById('targetAgentSel').value = it.targetAgent;
+  if (it.template != null && document.getElementById('templateSel')) { document.getElementById('templateSel').value = it.template; onTemplateChange(); }
+  if (it.guardrails) {
+    for (const [k, v] of Object.entries(it.guardrails)) {
+      const el = document.getElementById('gr-' + k);
+      if (el) el.checked = !!v;
+    }
+    saveV2Prefs();
+  }
+  showOutput(it.output);
+  lastOutput = it.output;
+  lastTaskText = it.task;
+  applyTint();
+  updateScoreAndLatency(1, it.output);
+  refineBtn.disabled = false;
+  regenBtn.disabled = false;
+  closeLibrary();
+  toast('Loaded from Library');
+};
+window.deleteLibraryItem = function(id) {
+  persistLibrary(loadLibrary().filter(x => x.id !== id));
+  renderLibrary();
+  toast('Removed from Library');
+};
+
+// Shareable URL Hash State (#pf=<base64url>)
+function encodeShareState(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeShareState(hash) {
+  if (!hash || !hash.startsWith('#pf=')) return null;
+  let b64 = hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+window.copyShareLink = async function() {
+  const task = taskInput.value.trim() || lastTaskText;
+  if (!task) { toast('Enter a task first to create a share link'); return; }
+  const payload = {
+    task,
+    mode,
+    targetAgent: document.getElementById('targetAgentSel')?.value || 'claude-code',
+    template: document.getElementById('templateSel')?.value || '',
+    guardrails: window.getGuardrails(),
+  };
+  const hash = '#pf=' + encodeShareState(payload);
+  try { history.replaceState(null, '', hash); } catch { window.location.hash = hash; }
+  const fullUrl = window.location.href;
+  try { await navigator.clipboard.writeText(fullUrl); } catch {}
+  toast('Share link copied to URL hash & clipboard');
+};
+function restoreFromUrlHash() {
+  try {
+    const state = decodeShareState(window.location.hash);
+    if (!state || !state.task) return;
+    taskInput.value = state.task;
+    updateInputMeter();
+    if (state.mode) setMode(state.mode);
+    if (state.targetAgent && document.getElementById('targetAgentSel')) document.getElementById('targetAgentSel').value = state.targetAgent;
+    if (state.template != null && document.getElementById('templateSel')) { document.getElementById('templateSel').value = state.template; onTemplateChange(); }
+    if (state.guardrails) {
+      for (const [k, v] of Object.entries(state.guardrails)) {
+        const el = document.getElementById('gr-' + k);
+        if (el) el.checked = !!v;
+      }
+      saveV2Prefs();
+    }
+    setTimeout(() => { forge(); }, 30);
+  } catch {}
+}
+
+// Command Palette (Cmd/Ctrl+K)
+const CMD_ACTIONS = [
+  { label: '⚡ Forge Prompt', kbd: '⌘/Ctrl+Enter', run: () => forge() },
+  { label: '⚖ Open Side-by-Side A/B Profile Comparator', kbd: 'Compare', run: () => openCompare() },
+  { label: '🔌 Open MCP Tool-Schema Linter & Injector', kbd: 'MCP', run: () => openMcpLinter() },
+  { label: '📚 Open Persistent Prompt Library', kbd: 'Library', run: () => openLibrary() },
+  { label: '★ Save Current Prompt to Library', kbd: 'Save', run: () => saveToLibrary() },
+  { label: '🔗 Copy Shareable URL Link', kbd: 'Share', run: () => copyShareLink() },
+  { label: '✓ Validate Output & Readiness Score', kbd: 'Validate', run: () => validateOutput() },
+  { label: '▣ Switch to Complete Project Package Mode', kbd: 'Project', run: () => setMode('project') },
+  { label: '▸ Switch to Single Prompt Mode', kbd: 'Single', run: () => setMode('single') },
+  { label: 'Profile → Claude Code (Anthropic)', kbd: 'Profile', run: () => { document.getElementById('targetAgentSel').value = 'claude-code'; saveV2Prefs(); toast('Target: Claude Code'); } },
+  { label: 'Profile → Codex / OpenCode CLI', kbd: 'Profile', run: () => { document.getElementById('targetAgentSel').value = 'codex'; saveV2Prefs(); toast('Target: Codex'); } },
+  { label: 'Profile → Compact Local LLM (Ollama/vLLM)', kbd: 'Profile', run: () => { document.getElementById('targetAgentSel').value = 'local-llm'; saveV2Prefs(); toast('Target: Local LLM'); } },
+  { label: 'Profile → Multi-Agent Mesh (AWT)', kbd: 'Profile', run: () => { document.getElementById('targetAgentSel').value = 'multi-agent'; saveV2Prefs(); toast('Target: Multi-Agent'); } },
+  { label: '⎘ Copy Generated Prompt', kbd: 'Copy', run: () => copyOutput() },
+  { label: '↓ Download .MD', kbd: 'Export', run: () => downloadMd() },
+];
+let cmdFiltered = CMD_ACTIONS.slice();
+let cmdSelectedIdx = 0;
+
+window.openCmdPalette = function() {
+  const m = document.getElementById('cmdModal');
+  const inp = document.getElementById('cmdSearch');
+  if (!m || !inp) return;
+  inp.value = '';
+  cmdSelectedIdx = 0;
+  renderCmdList();
+  m.classList.add('visible');
+  setTimeout(() => inp.focus(), 20);
+};
+window.closeCmdPalette = function() {
+  const m = document.getElementById('cmdModal');
+  if (m) m.classList.remove('visible');
+};
+window.renderCmdList = function() {
+  const q = (document.getElementById('cmdSearch')?.value || '').trim().toLowerCase();
+  cmdFiltered = CMD_ACTIONS.filter(a => !q || (a.label + ' ' + a.kbd).toLowerCase().includes(q));
+  if (cmdSelectedIdx >= cmdFiltered.length) cmdSelectedIdx = 0;
+  const list = document.getElementById('cmdList');
+  if (!list) return;
+  list.innerHTML = cmdFiltered.map((a, idx) =>
+    '<div class="cmd-item' + (idx === cmdSelectedIdx ? ' selected' : '') + '" onclick="execCmdIdx(' + idx + ')">' +
+      '<span>' + escapeHtml(a.label) + '</span>' +
+      '<span class="cmd-kbd">' + escapeHtml(a.kbd) + '</span>' +
+    '</div>'
+  ).join('') || '<div style="font-family:var(--mono);font-size:11px;color:var(--muted-hi);padding:10px;">No matching commands.</div>';
+};
+window.execCmdIdx = function(idx) {
+  const item = cmdFiltered[idx];
+  closeCmdPalette();
+  if (item) item.run();
+};
+window.cmdKeydown = function(e) {
+  if (e.key === 'ArrowDown') { e.preventDefault(); cmdSelectedIdx = (cmdSelectedIdx + 1) % Math.max(1, cmdFiltered.length); renderCmdList(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); cmdSelectedIdx = (cmdSelectedIdx - 1 + Math.max(1, cmdFiltered.length)) % Math.max(1, cmdFiltered.length); renderCmdList(); }
+  else if (e.key === 'Enter') { e.preventDefault(); execCmdIdx(cmdSelectedIdx); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeCmdPalette(); }
+};
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openCmdPalette();
+  } else if (e.key === 'Escape') {
+    closeCompare();
+    closeMcpLinter();
+    closeLibrary();
+    closeCmdPalette();
+  }
+});
 
 // Workspace export / import
 window.exportWorkspace = function() {
@@ -4281,17 +5036,32 @@ window.forge = async function() {
   forgeBtn.textContent = '⏳ FORGING...';
   stopBtn.style.display = '';
   refineBtn.disabled = true;
-  startTokRate();
+  if (backend !== 'instant') startTokRate();
 
   const startTs = Date.now();
   try {
     // Multi-Model Handoff: if enabled and in project mode, use the multi-model path
-    if (isMultiModelActive()) {
+    if (backend === 'instant') {
+      await runInstant(userText);
+    } else if (isMultiModelActive()) {
       abortCtl = new AbortController();
       await forgeMultiModel(userText);
-    } else if (backend === 'ollama') await runOllama(userText);
-    else if (backend === 'hf') await runHF(userText);
-    else                       await runBrowser(userText);
+    } else {
+      try {
+        if (backend === 'ollama') await runOllama(userText);
+        else if (backend === 'hf') await runHF(userText);
+        else                       await runBrowser(userText);
+        if (!getRawOutput().trim()) throw new Error('Backend returned empty output');
+      } catch (backendErr) {
+        const fb = document.getElementById('autoFallbackInstant');
+        if (fb && fb.checked && window.PromptForgeEngine) {
+          toast('Backend unavailable — fell back to Instant Engine (<50ms)');
+          await runInstant(userText);
+        } else {
+          throw backendErr;
+        }
+      }
+    }
     // If the repetition detector tripped or a FILE block was malformed, do
     // NOT mark this generation "complete" — surface a clear compromised state
     // and let the validator/export path refuse to ship a corrupt artifact.
@@ -4308,14 +5078,15 @@ window.forge = async function() {
     if (lastOutput) {
       applyTint();
       updateViewToggleVisibility();
+      updateScoreAndLatency(Math.max(1, Date.now() - startTs), lastOutput);
     }
     saveHistory({
       ts: Date.now(),
       mode,
       backend,
-      model: backend === 'ollama'
-        ? document.getElementById('ollamaModel').value
-        : document.getElementById('browserModel').value,
+      model: backend === 'instant'
+        ? 'instant-dec2026'
+        : (backend === 'ollama' ? document.getElementById('ollamaModel').value : document.getElementById('browserModel').value),
       template: document.getElementById('templateSel').value || null,
       durMs: Date.now() - startTs,
       task: userText,
@@ -5078,6 +5849,13 @@ window.validateOutput = function() {
     if (fscan.openBlock) push('bad', '✗ open/truncated FILE block: ' + (fscan.openBlock.path || '?') + ' (no matching END FILE)');
   }
 
+  if (window.PromptForgeEngine) {
+    const q = window.PromptForgeEngine.scorePrompt(text);
+    push('section-name', '— Dec 18, 2026 Agentic Readiness Score: ' + q.score + '/100 (' + q.grade + ') —');
+    for (const b of q.breakdown) {
+      push(b.pass ? 'ok' : 'warn', (b.pass ? '✓ ' : '⚠ ') + b.label + ' (' + b.points + '/' + b.max + ')');
+    }
+  }
   if (mode === 'project') {
     const files = parseProjectFiles(text);
     push('section-name', `MODE: Complete Project Package`);
@@ -5345,13 +6123,32 @@ document.addEventListener('keydown', (e) => {
   updateOutputMeter();
   updateParamsBadge();
   checkCtxOverflow();
-  fetchOllamaModels();
+  // Smart default Ollama URL for serve.py vs static/file://
+  const oUrl = document.getElementById('ollamaUrl');
+  if (oUrl && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8765') {
+    oUrl.value = '/ollama';
+  }
+  try {
+    const savedV2 = JSON.parse(localStorage.getItem('pf.v2.prefs') || 'null');
+    if (savedV2) {
+      if (savedV2.targetAgent && document.getElementById('targetAgentSel')) document.getElementById('targetAgentSel').value = savedV2.targetAgent;
+      if (savedV2.guardrails) {
+        for (const [k, v] of Object.entries(savedV2.guardrails)) {
+          const el = document.getElementById('gr-' + k);
+          if (el) el.checked = !!v;
+        }
+      }
+    }
+    saveV2Prefs();
+  } catch {}
+  if (backend === 'instant') { setStatus('live', 'INSTANT READY · DEC 2026'); } else { fetchOllamaModels(); }
   initTestTypesUI();
   // Task 4: restore sandbox settings (autoload default-enabled, max-iter 2).
   try { sandboxLoadSettings(); } catch (e) {}
   // test-types section is project-mode only; setMode handles toggle on switch.
   const ttSec0 = document.getElementById('sec-testtypes');
   if (ttSec0) ttSec0.style.display = (mode === 'project') ? '' : 'none';
+  restoreFromUrlHash();
 })();
 
 
@@ -6784,7 +7581,7 @@ function asEnsureInit() {
   asLoadInjectGuardrails();
   asLoadTokenBudget();
   asRenderBrowserPool();
-  asRefreshModels();
+  if ((window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8765') { asRefreshModels(); }
   asRenderStages();
   asUpdateParamsBadge();
   asUpdatePoolCount();
@@ -8304,7 +9101,7 @@ function afEnsureInit() {
   afInited = true;
   afRenderWizard();
   afRenderBrowserPool();
-  afRefreshModels();
+  if ((window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '8765') { afRefreshModels(); }
   afInitSplitter();
 }
 

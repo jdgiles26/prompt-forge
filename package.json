@@ -24,7 +24,11 @@
     "test:agentic": "node test_agentic_features.js",
     "test:2026": "node test_2026_features.js",
     "test:sandbox-reqs": "node test_sandbox_requirements.js",
-    "test:hf": "node test_hf_backend.js"
+    "test:hf": "node test_hf_backend.js",
+    "test:v2": "node test_v2_unit.js && node test_v2_tdd.js && node test_v2_1_tdd.js",
+    "test:v2:unit": "node test_v2_unit.js",
+    "test:v2:gui": "node test_v2_tdd.js",
+    "test:v2:1": "node test_v2_1_tdd.js"
   },
   "devDependencies": {
     "adm-zip": "^0.6.1",
