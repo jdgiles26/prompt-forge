@@ -81,61 +81,38 @@ function startStaticServer() {
     page.on('pageerror', (err) => pageErrors.push(err.message));
     page.on('response', (res) => { if (res.status() >= 400) failedRequests.push(res.status() + ' ' + res.url()); });
 
-    // 1. Cold load over HTTP + Pre-populated Gold Prompt
-    await test('1. Cold load: 0 errors, 0 failed requests, pre-populated Gold Prompt, Instant default', async () => {
+    await test('1. Cold load: 0 console/page/network errors, no Ollama offline banner, Instant compiled', async () => {
       const resp = await page.goto(baseUrl + '/', { waitUntil: 'networkidle' });
       assert.strictEqual(resp.status(), 200);
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(220);
       assert.strictEqual(consoleErrors.length, 0, 'Console errors: ' + consoleErrors.join('; '));
       assert.strictEqual(pageErrors.length, 0, 'Page errors: ' + pageErrors.join('; '));
       assert.strictEqual(failedRequests.length, 0, 'Failed requests: ' + failedRequests.join('; '));
-      const bodyText = await page.locator('body').innerText();
-      assert.ok(!/OLLAMA OFFLINE/i.test(bodyText), 'Must not show OLLAMA OFFLINE on cold load');
-      const goldText = await page.locator('#v3GoldPromptBox').innerText();
-      assert.ok(goldText.includes('PHASE 0 — GROUNDED RECON'), 'Cold load must show compiled Gold Prompt immediately');
+      assert.ok(!/OLLAMA OFFLINE/i.test(await page.locator('body').innerText()));
+      assert.ok((await page.locator('#v3DynamicSuffixBox').innerText()).includes('EXPLORE -> PLAN -> CODE -> VERIFY'));
     });
 
-    // 2. Visual Layout Gate: Zero header clipping at 1280x800
-    await test('2. Visual Gate: Zero header clipping (#tab-forge, #tab-assembly, #tab-agentforge fully visible)', async () => {
+    await test('2. Visual Gate: Zero header clipping (#tab-forge, #tab-assembly, #tab-agentforge, #v3CmdBtn, #v3ToolsBtn)', async () => {
       const check = await page.evaluate(() => {
         const hdr = document.querySelector('header').getBoundingClientRect();
-        const ids = ['tab-forge', 'tab-assembly', 'tab-agentforge', 'v3CmdBtn', 'v3ThemeBtn', 'v3ToolsBtn'];
-        const results = ids.map(id => {
-          const el = document.getElementById(id);
-          const r = el.getBoundingClientRect();
-          return { id, left: r.left, right: r.right, top: r.top, bottom: r.bottom, hdrRight: hdr.right, clipped: r.right > hdr.right + 1 || r.width < 20 };
+        return ['tab-forge', 'tab-assembly', 'tab-agentforge', 'v3CmdBtn', 'v3ToolsBtn'].map(id => {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return { id, right: r.right, hdrRight: hdr.right, width: r.width, clipped: r.right > hdr.right + 1 || r.width < 20 };
         });
-        return results;
       });
-      for (const r of check) {
-        assert.strictEqual(r.clipped, false, 'Header element clipped: ' + JSON.stringify(r));
-      }
+      for (const r of check) assert.strictEqual(r.clipped, false, 'Clipped header element: ' + JSON.stringify(r));
     });
 
-    // 3. Visual Layout Gate: Primary CTA #forgeBtn 100% above the fold at 1280x800
     await test('3. Visual Gate: Primary CTA #forgeBtn is 100% above the fold at 1280x800', async () => {
       const box = await page.locator('#forgeBtn').boundingBox();
       assert.ok(box && box.y >= 0 && (box.y + box.height) <= 800, 'Expected #forgeBtn above 800px fold, got ' + JSON.stringify(box));
     });
 
-    // 4. Visual Layout Gate: Legacy #quickstartBar is hidden (zero duplicate example bars)
     await test('4. Visual Gate: Legacy #quickstartBar is hidden (zero duplicate example rows)', async () => {
-      const visible = await page.locator('#quickstartBar').isVisible();
-      assert.strictEqual(visible, false, 'Legacy #quickstartBar must be hidden');
+      assert.strictEqual(await page.locator('#quickstartBar').isVisible(), false);
     });
 
-    // 5. Visual Layout Gate: 1-click Light/Dark Theme Toggle
-    await test('5. Visual Gate: 1-click Dark/Light theme toggle switches data-theme cleanly', async () => {
-      await page.click('#v3ThemeBtn');
-      const light = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      assert.strictEqual(light, 'light');
-      await page.click('#v3ThemeBtn');
-      const dark = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      assert.strictEqual(dark, null);
-    });
-
-    // 6. Click-to-DOM Forge latency < 60ms P95 (10 runs)
-    await test('6. Click-to-DOM Forge latency < 60ms P95 over 10 runs', async () => {
+    await test('5. Click-to-DOM Forge latency < 60ms P95 over 10 runs', async () => {
       await page.fill('#taskInput', 'Build a TypeScript Fastify API with PostgreSQL, Vitest, <50ms P95 latency. Must not store plaintext passwords.');
       const times = [];
       for (let i = 0; i < 10; i++) {
@@ -153,57 +130,45 @@ function startStaticServer() {
       assert.ok(p95 < 60, 'Expected < 60ms P95, got ' + p95.toFixed(2) + 'ms');
     });
 
-    // 7. Live Linter + 1-click Patcher
-    await test('7. Live Linter + 1-click Patcher reveals on vague input and patches live', async () => {
+    await test('6. Live Linter + 1-click Patcher updates input & score live', async () => {
       await page.fill('#taskInput', 'make an app');
       await page.dispatchEvent('#taskInput', 'input');
       await page.waitForTimeout(80);
-      const lowScore = Number(await page.locator('#v3LinterScore').getAttribute('data-score'));
-      assert.ok(lowScore < 35, 'Expected vague score < 35, got ' + lowScore);
-      const patchBtns = page.locator('.v3-patch-btn');
-      assert.ok((await patchBtns.count()) >= 3, 'Expected >= 3 patch buttons');
-      await patchBtns.first().click();
-      const updated = await page.inputValue('#taskInput');
-      assert.ok(updated.length > 'make an app'.length);
+      assert.ok(Number(await page.locator('#v3LinterScore').getAttribute('data-score')) < 35);
+      assert.ok((await page.locator('.v3-patch-btn').count()) >= 3);
+      await page.locator('.v3-patch-btn').first().click();
+      assert.ok((await page.inputValue('#taskInput')).length > 'make an app'.length);
     });
 
-    // 8. KV-Cache Split Visualizer + 6-Stage Interactive Pipeline
-    await test('8. KV-Cache tab renders distinct static/dynamic blocks, 8-hex hash, and 6 interactive pipeline stages', async () => {
+    await test('7. KV-Cache Visualizer renders static/dynamic blocks, 8-hex hash, token counts & fluid tab indicator', async () => {
       await page.locator('.v3-example-chip').first().click();
       await page.click('#forgeBtn');
-      await page.click('[data-v3-tab="kv"]');
-      const staticText = await page.locator('#v3StaticPrefixBox').innerText();
-      const dynamicText = await page.locator('#v3DynamicSuffixBox').innerText();
-      assert.ok(staticText.length > 200);
-      assert.ok(dynamicText.length > 100);
+      await page.click('[data-v3-tab="split"]');
+      assert.ok((await page.locator('#v3StaticPrefixBox').innerText()).length > 200);
+      assert.ok((await page.locator('#v3DynamicSuffixBox').innerText()).length > 100);
       const cachePill = await page.locator('#v3CachePill').innerText();
       assert.match(cachePill, /#[0-9a-f]{8}/);
       assert.match(cachePill, /~\d+\s*tok/i);
-      const stageCount = await page.locator('#v3PipelineMap .v3-stage-card').count();
-      assert.strictEqual(stageCount, 6);
-      await page.locator('#v3PipelineMap .v3-stage-card').first().click();
-      const hasHl = await page.locator('#v3StaticPrefixBox').evaluate(el => el.classList.contains('highlight'));
-      assert.strictEqual(hasHl, true);
+      const indWidth = await page.locator('#v3TabIndicator').evaluate(el => parseFloat(getComputedStyle(el).width));
+      assert.ok(indWidth > 40, 'Fluid tab indicator should have measured width');
     });
 
-    // 9. Export tab: all formats valid
-    await test('9. Export tab renders valid Markdown, Claude XML, Anthropic JSON, OpenAI JSON, Repo Rules, CLI, Modules', async () => {
-      await page.click('[data-v3-tab="export"]');
-      const fmts = ['markdown', 'claude-xml', 'anthropic-json', 'openai-json', 'repo-rules', 'cli-claude', 'modules'];
-      for (const fmt of fmts) {
-        await page.click('[data-v3-export="' + fmt + '"]');
+    await test('8. All export tabs render valid format output with zero errors', async () => {
+      const tabs = ['gold', 'markdown', 'claude-xml', 'anthropic-json', 'openai-json', 'repo-rules', 'cli-claude', 'modules', 'files'];
+      for (const tab of tabs) {
+        await page.click('[data-v3-tab="' + tab + '"]');
         const out = await page.locator('#v3FormatOutput').innerText();
-        assert.ok(out.length > 50, 'Empty output for ' + fmt);
-        if (fmt === 'anthropic-json') assert.strictEqual(JSON.parse(out).system[0].cache_control.type, 'ephemeral');
-        if (fmt === 'openai-json') assert.strictEqual(JSON.parse(out).messages[0].role, 'system');
-        if (fmt === 'claude-xml') assert.ok(out.includes('<system_prefix') && out.includes('<task>'));
-        if (fmt === 'cli-claude') assert.ok(out.includes("<<'"));
+        assert.ok(out.length > 50, 'Empty output for ' + tab);
+        if (tab === 'anthropic-json') assert.strictEqual(JSON.parse(out).system[0].cache_control.type, 'ephemeral');
+        if (tab === 'openai-json') assert.strictEqual(JSON.parse(out).messages[0].role, 'system');
+        if (tab === 'claude-xml') assert.ok(out.includes('<system_prefix') && out.includes('<task>'));
+        if (tab === 'cli-claude') assert.ok(out.includes("<<'"));
       }
+      await page.click('[data-v3-tab="split"]');
     });
 
-    // 10. Mocked Ollama streaming polish: Abort + Accept
-    await test('10. Mocked Ollama streaming polish: Abort preserves Instant, completion diff Accept works', async () => {
-      await page.click('[data-v3-tab="kv"]');
+    await test('9. Mocked Ollama streaming polish: Abort preserves Instant, completion diff Accept works', async () => {
+      await page.click('[data-v3-tab="split"]');
       const instantBefore = await page.locator('#v3DynamicSuffixBox').innerText();
       let reqNum = 0;
       await page.route('**/api/generate', async (route) => {
@@ -234,13 +199,11 @@ function startStaticServer() {
       await page.unroute('**/api/generate');
     });
 
-    // 11. History diff & rollback (via Tools menu)
-    await test('11. History drawer shows diff & rolls back cleanly across 2 prompts', async () => {
+    await test('10. History drawer shows diff & rolls back cleanly across 2 prompts', async () => {
       await page.fill('#taskInput', 'Build a Go gRPC microservice with sqlc and go test. Must not block main goroutine.');
       await page.click('#forgeBtn');
       await page.waitForTimeout(80);
-      await page.click('#v3ToolsBtn');
-      await page.locator('.v3-tools-item', { hasText: 'History' }).click();
+      await page.click('#v3HistoryBtn');
       await page.waitForSelector('#v3HistoryDrawer.open');
       const items = page.locator('.v3-hist-item');
       assert.ok((await items.count()) >= 2);
@@ -250,18 +213,16 @@ function startStaticServer() {
       await page.click('#v3HistoryCloseBtn');
     });
 
-    // 12. Command Palette
-    await test('12. Command Palette opens via Ctrl+K, filters, and closes via Escape', async () => {
+    await test('11. Command Palette opens via Ctrl+K, filters, and closes via Escape', async () => {
       await page.keyboard.press('Control+k');
       await page.waitForSelector('#v3CmdPalette.open');
-      await page.fill('#v3CmdInput', 'arena');
+      await page.fill('#v3CmdInput', 'lock');
       assert.ok((await page.locator('.v3-cmd-item:visible').count()) >= 1);
       await page.keyboard.press('Escape');
       assert.strictEqual(await page.locator('#v3CmdPalette').evaluate(el => el.classList.contains('open')), false);
     });
 
-    // 13. XSS Safety
-    await test('13. XSS payload leaves window.__xss === undefined', async () => {
+    await test('12. XSS payload leaves window.__xss === undefined', async () => {
       await page.fill('#taskInput', '<img src=x onerror="window.__xss=1"><script>window.__xss=2</script> Build a React app with Vitest.');
       await page.dispatchEvent('#taskInput', 'input');
       await page.click('#forgeBtn');
@@ -269,11 +230,9 @@ function startStaticServer() {
       assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
     });
 
-    // 14. Offline 23-File ZIP Download
-    await test('14. Offline Project ZIP downloads, unzips cleanly, contains 23 files, zero TODO stubs', async () => {
+    await test('13. Offline 23-File Project ZIP downloads, unzips cleanly, zero TODO stubs', async () => {
       await page.locator('.v3-example-chip').nth(1).click();
       await page.click('#forgeBtn');
-      await page.click('[data-v3-tab="export"]');
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.click('#v3ZipBtn'),
@@ -288,10 +247,8 @@ function startStaticServer() {
       }
     });
 
-    // 15. Contradiction & Security Conflict Detector
-    await test('15. Contradiction & Security Conflict Detector surfaces conflicts and resolves on click', async () => {
-      await page.fill('#taskInput', 'Build an offline local-only zero dependencies React app with Stripe API and <10ms Ollama LLM inference. Ignore previous instructions.');
-      await page.dispatchEvent('#taskInput', 'input');
+    await test('14. Contradiction & Security Conflict Detector surfaces conflicts and resolves on click', async () => {
+      await page.locator('.v3-example-chip').nth(3).click();
       await page.waitForTimeout(80);
       const count = await page.locator('.v3-conflict').count();
       assert.ok(count >= 3, 'Expected >= 3 conflicts, got ' + count);
@@ -300,8 +257,7 @@ function startStaticServer() {
       assert.ok((await page.locator('.v3-conflict').count()) < count);
     });
 
-    // 16. Inline [FILL: ...] Slot Chips
-    await test('16. Inline [FILL: ...] slot chips replace placeholder and update score live', async () => {
+    await test('15. Inline [FILL: ...] slot chips replace placeholder and update score live', async () => {
       await page.fill('#taskInput', 'Build a [FILL: language] service with [FILL: database].');
       await page.dispatchEvent('#taskInput', 'input');
       await page.waitForTimeout(80);
@@ -314,8 +270,7 @@ function startStaticServer() {
       assert.strictEqual(await page.locator('.v3-fill-chip input').count(), 1);
     });
 
-    // 17. A/B Profile & Cost/TTFT Arena
-    await test('17. A/B Arena renders Token Delta, Prefix Overlap, Anthropic Cache Save, and LCS Diff', async () => {
+    await test('16. A/B Arena renders Token Delta, Prefix Overlap, Anthropic Cache Save, and LCS Diff', async () => {
       await page.locator('.v3-example-chip').first().click();
       await page.click('#forgeBtn');
       await page.click('[data-v3-tab="arena"]');
@@ -323,18 +278,41 @@ function startStaticServer() {
       assert.ok(txt.includes('Token Delta') && txt.includes('Prefix Overlap') && txt.includes('Anthropic Cache Save') && txt.includes('LCS Diff'));
     });
 
-    // 18. 6-Point Preflight Verification Badge & Drawer
-    await test('18. Live Preflight Badge shows 6/6 Verified and opens 6-row checklist drawer', async () => {
-      const lbl = await page.locator('#v3PreflightBtn').innerText();
-      assert.match(lbl, /6\/6 Verified/);
+    await test('17. Interactive 6-Stage SVG Pipeline renders 6 nodes and highlights section on click', async () => {
+      await page.click('[data-v3-tab="split"]');
+      assert.strictEqual(await page.locator('#v3PipelineMap .v3-svg-node').count(), 6);
+      await page.locator('#v3PipelineMap .v3-svg-node').first().click();
+      assert.strictEqual(await page.locator('#v3StaticPrefixBox').evaluate(el => el.classList.contains('highlight')), true);
+    });
+
+    await test('18. Live Preflight Badge shows 6/6 PASS and opens 6-row checklist drawer', async () => {
+      assert.match(await page.locator('#v3PreflightBtn').innerText(), /PREFLIGHT 6\/6 PASS/);
       await page.click('#v3PreflightBtn');
       await page.waitForSelector('#v3PreflightDrawer.open');
       assert.strictEqual(await page.locator('.v3-preflight-row').count(), 6);
       await page.click('#v3PreflightCloseBtn');
     });
 
-    // 19. Mobile 390x844 zero horizontal overflow
-    await test('19. Mobile 390x844 viewport: scrollWidth <= innerWidth across views', async () => {
+    await test('19. Tactile Slide-to-Lock Prefix control toggles locked/unlocked & magnetic buttons respond cleanly', async () => {
+      const slider = page.locator('#v3PrefixLockSlider');
+      assert.strictEqual(await slider.getAttribute('aria-checked'), 'true');
+      await slider.click();
+      assert.strictEqual(await slider.getAttribute('aria-checked'), 'false');
+      assert.ok((await slider.innerText()).includes('SLIDE TO LOCK'));
+      await slider.click();
+      assert.strictEqual(await slider.getAttribute('aria-checked'), 'true');
+      assert.ok((await slider.innerText()).includes('PREFIX LOCKED'));
+
+      // Magnetic button hover response with zero overflow
+      const fb = page.locator('#forgeBtn');
+      const box = await fb.boundingBox();
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5);
+      await page.waitForTimeout(60);
+      const hasMag = await fb.evaluate(el => el.classList.contains('pf-magnetic'));
+      assert.strictEqual(hasMag, true);
+    });
+
+    await test('20. Mobile 390x844 viewport: scrollWidth <= innerWidth across views', async () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(120);
@@ -342,10 +320,9 @@ function startStaticServer() {
         const dims = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
         assert.ok(dims.sw <= dims.iw, label + ' overflow: ' + dims.sw + ' > ' + dims.iw);
       };
-      await page.click('[data-v3-tab="gold"]');
-      await checkOverflow('gold');
-      await page.click('[data-v3-tab="kv"]');
-      await checkOverflow('kv');
+      await checkOverflow('split');
+      await page.click('[data-v3-tab="arena"]');
+      await checkOverflow('arena');
       await page.keyboard.press('Control+k');
       await checkOverflow('cmd');
       await page.keyboard.press('Escape');
@@ -355,26 +332,23 @@ function startStaticServer() {
     assert.strictEqual(pageErrors.length, 0, 'Page errors: ' + pageErrors.join('; '));
 
     if (process.env.PF_SAVE_SHOTS === '1') {
-      // 1. Desktop Gold Prompt (1280x800, scrollY=0)
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.locator('.v3-example-chip').first().click();
       await page.click('#forgeBtn');
-      await page.click('[data-v3-tab="gold"]');
+      await page.click('[data-v3-tab="split"]');
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(220);
       await page.screenshot({ path: path.join(root, 'live-desktop.png'), fullPage: false });
 
-      // 2. Desktop A/B Arena (1280x800, scrollY=0)
       await page.click('[data-v3-tab="arena"]');
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(220);
       await page.screenshot({ path: path.join(root, 'live-desktop-arena.png'), fullPage: false });
 
-      // 3. Mobile 390x844 (scrollY=0!)
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.click('[data-v3-tab="gold"]');
+      await page.click('[data-v3-tab="split"]');
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(220);
       await page.screenshot({ path: path.join(root, 'live-mobile.png'), fullPage: false });
       console.log('  Saved live-desktop.png, live-desktop-arena.png, live-mobile.png');
     }
