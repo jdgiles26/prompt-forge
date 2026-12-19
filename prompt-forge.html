@@ -1183,6 +1183,7 @@
     .btn-primary { font-size: 12px; padding: 10px; }
   }
 </style>
+<link rel="stylesheet" href="./prompt-forge-v3.css">
 </head>
 <body>
 <div class="pf-tip" id="pfTip" role="tooltip" aria-hidden="true"></div>
@@ -5345,7 +5346,7 @@ document.addEventListener('keydown', (e) => {
   updateOutputMeter();
   updateParamsBadge();
   checkCtxOverflow();
-  fetchOllamaModels();
+  // v3: Instant is default backend — skip cold-load Ollama network probe to guarantee 0 failed requests.
   initTestTypesUI();
   // Task 4: restore sandbox settings (autoload default-enabled, max-iter 2).
   try { sandboxLoadSettings(); } catch (e) {}
@@ -10592,5 +10593,14 @@ function afInitSplitter() {
 })();
 
 </script>
+<script defer src="./engine/pf-analyzer.js"></script>
+<script defer src="./engine/pf-linter.js"></script>
+<script defer src="./engine/pf-modules.js"></script>
+<script defer src="./engine/pf-diff.js"></script>
+<script defer src="./engine/pf-compiler.js"></script>
+<script defer src="./engine/pf-exporters.js"></script>
+<script defer src="./engine/pf-polish.js"></script>
+<script defer src="./prompt-forge-engine.js"></script>
+<script defer src="./prompt-forge-v3-ui.js"></script>
 </body>
 </html>
