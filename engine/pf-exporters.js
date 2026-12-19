@@ -55,7 +55,9 @@
         }, null, 2);
       case 'repo-rules':
         if (compiled.profile === 'cursor') {
-          return '---\ndescription: PromptForge Architect v3 Rules (' + compiled.ast.slug + ')\nalwaysApply: true\n---\n\n' + sp + '\n\n' + ds;
+          const lang = (compiled.ast && compiled.ast.language) || 'TypeScript';
+          const globs = lang === 'Python' ? '["**/*.py"]' : lang === 'Rust' ? '["**/*.rs"]' : lang === 'Go' ? '["**/*.go"]' : '["**/*.ts", "**/*.tsx", "**/*.js"]';
+          return '---\ndescription: PromptForge Architect v3 Rules (' + compiled.ast.slug + ')\nglobs: ' + globs + '\nalwaysApply: true\n---\n\n' + sp + '\n\n' + ds;
         }
         return '# ' + (meta.rulesFile || 'CLAUDE.md') + ' — ' + compiled.ast.slug + '\n\n' + sp + '\n\n' + ds;
       case 'cli-claude': {

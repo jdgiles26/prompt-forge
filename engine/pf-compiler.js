@@ -173,19 +173,53 @@
     return sections.join('\n\n');
   }
 
+  function buildDomainArchitecture(ast) {
+    const bullets = [];
+    const isApi = /\b(api|rest|http|fastify|express|fastapi|grpc|endpoint|route|server|service|webhook)\b/i.test(ast.trimmed);
+    const isDb = /\b(postgres|postgresql|mysql|sqlite|mongo|sql|database|migration|schema|redis)\b/i.test(ast.trimmed);
+    const isCli = /\b(cli|stdin|stdout|command[- ]line|flag|parser|aggregator|script)\b/i.test(ast.trimmed);
+
+    if (isApi) {
+      bullets.push('- **API Boundary**: Validate all request payloads at the edge with strict schemas; return structured 400/409/429/503 responses and enforce idempotency keys on mutating routes.');
+      bullets.push('- **Resilience**: Enforce explicit I/O timeouts (<=2000ms), bounded exponential backoff on transient failures, and zero leaked stack traces in HTTP responses.');
+    }
+    if (isDb) {
+      bullets.push('- **Data & Migrations**: Wrap schema/state mutations in atomic transactions with parameterized queries only; provide reversible rollback steps before destructive DDL.');
+    }
+    if (ast.isUiTask) {
+      bullets.push('- **UI & Accessibility**: Guarantee 0 horizontal overflow at 1280x800 and 390x844, keyboard-accessible interactive controls, ARIA landmarks, and strict text escaping (zero raw innerHTML on untrusted data).');
+    }
+    if (isCli) {
+      bullets.push('- **CLI Contract**: Emit deterministic exit codes (0 on success, non-zero on invalid args/I/O error), stream large stdin/stdout cleanly, and quote all shell boundaries safely.');
+    }
+    if (bullets.length === 0) {
+      bullets.push('- **Core Architecture**: Separate pure deterministic domain logic from side-effecting I/O adapters so every core behavior is unit-testable in isolation.');
+      bullets.push('- **Failure Modes**: Validate inputs at entry, fail closed with explicit typed errors (zero silent fallbacks), and bound all external/file operations with timeouts.');
+    }
+    return bullets;
+  }
+
   function buildDynamicSuffix(ast, lint, modules, opts) {
     const o = opts || {};
     const compact = o.profile === 'local-llm' && Number(o.budget) <= 1500;
     const lines = [];
 
-    lines.push('# DYNAMIC TASK SPECIFICATION');
-    lines.push('**Task Title**: ' + ast.title);
-    lines.push('**Slug**: `' + ast.slug + '` | **Spec Readiness**: ' + lint.score + '/100 (' + lint.grade + ')');
-    lines.push('**Detected Stack**: ' + (ast.stack.length ? ast.stack.join(', ') : ast.language + ' (inferred — [UNVERIFIED — INSPECT FIRST])'));
-    lines.push('**Runtime & Test Runner**: ' + ast.runtime + ' | `' + ast.testRunner + '`');
+    lines.push('# GOLD DEVELOPMENT PROMPT — ' + ast.title);
+    lines.push('**Slug**: `' + ast.slug + '` | **Stack**: ' + (ast.stack.length ? ast.stack.join(', ') : ast.language + ' ([UNVERIFIED — INSPECT FIRST])') + ' | **Runner**: `' + ast.testRunner + '` | **Readiness**: ' + lint.score + '/100');
     lines.push('');
-    lines.push('## RAW USER OBJECTIVE');
+    lines.push('## OBJECTIVE');
     lines.push(ast.raw.trim() || '(empty task)');
+
+    lines.push('');
+    lines.push('## WORKFLOW — EXPLORE -> PLAN -> CODE -> VERIFY (CLAUDE CODE / AIDER DISCIPLINE)');
+    lines.push('1. **Explore**: Map only the target directory, dependency manifests, and test config; tag any unseen path or symbol `[UNVERIFIED — INSPECT FIRST]`.');
+    lines.push('2. **Plan**: Freeze the minimal-diff file list before editing; never reformat unrelated files or introduce unrequested abstractions.');
+    lines.push('3. **Code (Red -> Green)**: Author failing `' + ast.testRunner + '` tests first, then apply minimal surgical edits to turn them Green.');
+    lines.push('4. **Verify**: Run the full verification command and report exact stdout, pass/fail counts, and exit code `0`.');
+    lines.push('');
+    lines.push('## PHASE 0 — GROUNDED RECON (ZERO ASSUMPTIONS)');
+    lines.push('- Inspect existing directory layout, dependency manifests, and test configuration before editing any file.');
+    lines.push('- Verify exact installed versions of ' + (ast.stack.length ? ast.stack.join(', ') : ast.language) + ' and `' + ast.testRunner + '`; tag any unseen path or symbol `[UNVERIFIED — INSPECT FIRST]`.');
 
     if (ast.deliverables.length > 0) {
       lines.push('');
@@ -193,57 +227,54 @@
       for (const d of ast.deliverables) lines.push('- `' + d + '`');
     }
 
+    if (!compact) {
+      lines.push('');
+      lines.push('## ARCHITECTURE & FAILURE-MODE CONTRACT');
+      for (const b of buildDomainArchitecture(ast)) lines.push(b);
+    }
+
     if (ast.budgets.length > 0) {
       lines.push('');
-      lines.push('## MEASURABLE PERFORMANCE & RESOURCE BUDGETS');
-      for (const b of ast.budgets) lines.push('- Enforce budget: `' + b + '` (measure and assert in tests).');
+      lines.push('## MEASURABLE BUDGETS (ASSERT IN TESTS)');
+      for (const b of ast.budgets) lines.push('- Enforce `' + b + '` quantitatively.');
     }
 
     if (ast.negativeConstraints.length > 0) {
       lines.push('');
-      lines.push('## NON-GOALS & NEGATIVE CONSTRAINTS (HARD INVARIANTS)');
+      lines.push('## BLAST-RADIUS & HARD NON-GOALS');
       for (const n of ast.negativeConstraints) lines.push('- ' + n);
+    } else if (!compact) {
+      lines.push('');
+      lines.push('## BLAST-RADIUS & ESCALATION BOUNDARIES');
+      lines.push('- Touch only files required for this task; add zero unrequested dependencies and zero silent fallbacks.');
+      lines.push('- Stop and ask for human approval before destructive deletes, irreversible migrations, credential changes, or external writes.');
     }
 
     if (ast.riskSurface.length > 0) {
       lines.push('');
-      lines.push('## DETECTED RISK SURFACE (HITL GATES ACTIVE)');
-      for (const r of ast.riskSurface) lines.push('- **' + r.id + '**: ' + r.label);
+      lines.push('## ACTIVE HITL RISK GATES');
+      for (const r of ast.riskSurface) lines.push('- **' + r.id + '**: ' + r.label + ' -> require explicit approval before irreversible execution.');
     }
 
     if (!compact) {
       lines.push('');
-      lines.push('## BINARY ACCEPTANCE CRITERIA');
-      lines.push('1. All `' + ast.testRunner + '` unit and adversarial edge-case tests fail Red before implementation and pass Green (exit code 0) after.');
-      if (ast.budgets.length > 0) {
-        lines.push('2. Every declared numeric budget (' + ast.budgets.join(', ') + ') is verified quantitatively.');
-      } else {
-        lines.push('2. Zero unhandled exceptions, zero silent error swallowing, and bounded timeouts on all I/O.');
-      }
+      lines.push('## ANTI-CHEAT RED -> GREEN TDD CONTRACT');
+      lines.push('1. Write failing tests first using `' + ast.testRunner + '` covering: (a) happy path, (b) malformed/timeout failure paths, and (c) boundary/security edge cases.');
+      lines.push('2. Implement minimal clean code to reach Green without weakening assertions, skipping tests, or mocking away the unit under test.');
       if (ast.isUiTask) {
-        lines.push('3. Playwright visual verification passes at 1280x800 desktop and 390x844 mobile with `scrollWidth <= innerWidth`, 0 console/page errors, and 0 overlapping interactive controls.');
-      } else {
-        lines.push('3. All public interfaces, CLI exit codes, and error payloads conform strictly to the contract.');
+        lines.push('3. Verify UI in real Chromium at 1280x800 and 390x844: `scrollWidth <= innerWidth`, 0 console/page errors, 0 overlapping controls.');
       }
-      lines.push('4. Zero unrequested dependencies and zero violations of declared negative constraints.');
-
-      if (lint.issues.length > 0) {
-        lines.push('');
-        lines.push('## OPEN SPEC GAPS TO RESOLVE BEFORE CODING');
-        for (const iss of lint.issues.slice(0, 5)) {
-          lines.push('- [' + iss.severity.toUpperCase() + '] ' + iss.message);
-        }
-      }
-
-      const activeMods = [];
-      if (modules.decisionGate) activeMods.push('`' + modules.decisionGate.filename + '` (Decision-Gate JSON Schema 2020-12)');
-      if (modules.antiEcho) activeMods.push('`' + modules.antiEcho.filename + '` (Blind-Verifier Anti-Echo Contract)');
-      if (modules.visualPack) activeMods.push('`' + modules.visualPack.filename + '` (Playwright 390px/1280px Visual Pack)');
-      if (activeMods.length > 0) {
-        lines.push('');
-        lines.push('## ATTACHED EXECUTABLE MODULES');
-        for (const m of activeMods) lines.push('- ' + m);
-      }
+      lines.push('');
+      lines.push('## SPEC-KIT BINARY ACCEPTANCE TABLE');
+      lines.push('| ID | Criterion | Verification | Pass Condition |');
+      lines.push('|---|---|---|---|');
+      lines.push('| AC-1 | Core deliverables implemented with minimal diff | `git diff --stat` | Only scoped files changed |');
+      lines.push('| AC-2 | Red -> Green TDD suite passes | `' + ast.testRunner + '` | Exit code `0`, 0 skipped |');
+      lines.push('| AC-3 | Failure modes & negative constraints enforced | Adversarial edge-case tests | All bounds fail closed |');
+      if (ast.isUiTask) lines.push('| AC-4 | Responsive UI & accessibility | Playwright 1280x800 & 390x844 | 0 overflow, 0 console errors |');
+      lines.push('');
+      lines.push('## PROOF-OF-WORK COMPLETION FORMAT');
+      lines.push('- List exact files created/modified, exact verification commands run, observed exit code (`0`), pass/fail counts, and any residual risks.');
     }
 
     return lines.join('\n');
