@@ -75,4 +75,31 @@ run('refinement injects new constraints into compiled output', () => {
   assert.match(res.output, /128MB/);
 });
 
+
+run('analyzeCachePrefix returns realistic token counts and cache hit ratio', () => {
+  const res = E.compile('Build a FastAPI HIPAA service with PostgreSQL and Redis under 120ms p95.', { mode: 'single' });
+  const c = E.analyzeCachePrefix(res.output);
+  assert.ok(c.totalTokens > 300, 'expected >300 tokens');
+  assert.ok(c.cacheHitRatio >= 50 && c.cacheHitRatio <= 96, 'expected 50-96% cache ratio, got ' + c.cacheHitRatio);
+});
+
+run('compareProfiles computes score/token deltas and distinct lines between claude-code and local-llm', () => {
+  const cmp = E.compareProfiles('Build a Go gRPC service with PostgreSQL.', 'claude-code', 'local-llm', { mode: 'single' });
+  assert.equal(cmp.a.profile, 'claude-code');
+  assert.equal(cmp.b.profile, 'local-llm');
+  assert.ok(cmp.delta.uniqueToA.length >= 2 && cmp.delta.uniqueToB.length >= 2);
+});
+
+run('lintMcpManifest flags destructive tools, missing descriptions, and generates tailored tool fragment', () => {
+  const rep = E.lintMcpManifest(E.SAMPLE_MCP_MANIFEST);
+  assert.equal(rep.valid, true);
+  assert.equal(rep.toolCount, 6);
+  assert.ok(rep.destructiveTools.includes('delete_production_db'));
+  assert.ok(rep.destructiveTools.includes('deploy_production_release'));
+  assert.ok(rep.issues.some(i => i.tool === 'bulk_query_analytics'));
+  assert.match(rep.promptFragment, /delete_production_db/);
+  assert.match(rep.promptFragment, /MCP TOOL-CHAINING/);
+});
+
 console.log('Unit tests complete: ' + passed + ' passed, 0 failed');
+

@@ -49,3 +49,21 @@ Six individually toggleable, persisted guardrail modules embedded concretely int
   - `node test_v2_unit.js`: **7 passed, 0 failed**
   - `node test_v2_tdd.js` (real Chrome via Playwright): **52 passed, 0 failed** (0 console errors, 0 page errors, 0 missing project files, 0.43 anti-boilerplate line overlap across distinct domains).
 - **Live Production Verification:** Verified HTTP 200 and full rendering/functionality on https://jdgiles-dev.site/.
+
+---
+
+## v2.1 Final Production Release (December 18, 2026)
+
+- **Live Production Deployment:** `dpl_5bc8FdCuuSKkCLKLrHX1SVnEjGey` (`READY`) at https://jdgiles-dev.site/ (and https://prompt-forge-main-dabbledabble.vercel.app/)
+- **Cross-Tab Regression Fix:** Eliminated two 404 console errors when switching to `ASSEMBLY LINE` and `AGENT FORGE` on static/Vercel hosting by fixing `#asOllamaUrl` and gating auto-Ollama refreshes to local `serve.py`.
+- **New Production Features (Strict Red → Green TDD):**
+  1. **Side-by-Side A/B Profile Comparator (`⚖ A/B COMPARE`):** Compare any two target agent profiles with Score delta, Token delta, Cache % delta, unique structural diffs, and one-click apply.
+  2. **MCP Tool-Schema Importer & Context-Hygiene Linter (`🔌 MCP LINTER`):** Lint MCP JSON tool manifests for token bloat, missing descriptions, and unsafe destructive tools, and inject tailored programmatic tool-chaining & HITL gates into the compiled prompt.
+  3. **Live Token & KV-Cache Prefix Analyzer (`#cachePill`):** Displays live static-prefix cache-hit ratio % and estimated tokens next to latency and Readiness Score.
+  4. **Persistent Prompt Library & Shareable URL State (`★ SAVE`, `📚 LIBRARY`, `🔗 SHARE LINK`):** Persistent `localStorage` library + URL hash (`#pf=...`) encoding and automatic restore/compile on load.
+  5. **Keyboard-First Command Palette (`⌘K` / `Ctrl+K`):** Instant fuzzy command palette across all actions, profiles, and modals.
+- **Test Verification (`npm run test:v2`):**
+  - `test_v2_unit.js`: **10 passed, 0 failed**
+  - `test_v2_tdd.js`: **52 passed, 0 failed**
+  - `test_v2_1_tdd.js`: **23 passed, 0 failed** (RED baseline before implementation: 3 passed, 7 failed)
+  - **Total:** **85 passed, 0 failed** + live Playwright E2E on https://jdgiles-dev.site/ (HTTP 200, 0 console/page errors, 80 ms click-to-DOM, `SCORE 100 · A+`, `CACHE 84%`).

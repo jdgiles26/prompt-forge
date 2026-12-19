@@ -323,6 +323,11 @@
       lines.push('');
     }
 
+    if (opts.mcpFragment) {
+      lines.push(opts.mcpFragment.trim());
+      lines.push('');
+    }
+
     lines.push('## GUARDRAILS — HARD STOPS');
     const hardStops = [
       '**STOP** if tests pass before implementation or without exercising the real target module — rewrite the test suite.',
@@ -430,5 +435,145 @@
     return { output, ms, quality };
   }
 
-  return { TARGET_PROFILES, TEMPLATE_PROFILES, analyzeTask, compileSinglePrompt, compileProjectPackage, scorePrompt, compile };
+
+  function approxTokens(text) {
+    return Math.max(1, Math.ceil(String(text || '').length / 4));
+  }
+
+  function analyzeCachePrefix(output) {
+    const text = String(output || '');
+    const totalTokens = approxTokens(text);
+    const dynMatch = text.match(/## OBJECTIVE — EXACT[\s\S]*?(?=## (?:ANTI-HALLUCINATION|PROGRAMMATIC TOOL|EXECUTION ORDER|DECISION-GATE|MULTI-AGENT|GUARDRAILS)|$)/);
+    const dynamicChars = dynMatch ? dynMatch[0].length : Math.round(text.length * 0.25);
+    const staticChars = Math.max(0, text.length - dynamicChars);
+    const cacheHitRatio = text.length ? Math.min(96, Math.max(15, Math.round((staticChars / text.length) * 100))) : 0;
+    return {
+      totalTokens,
+      staticPrefixTokens: Math.round(totalTokens * (cacheHitRatio / 100)),
+      dynamicTokens: Math.max(1, totalTokens - Math.round(totalTokens * (cacheHitRatio / 100))),
+      cacheHitRatio,
+    };
+  }
+
+  function compareProfiles(rawTask, profileA, profileB, options) {
+    const baseOpts = Object.assign({}, options || {});
+    const resA = compile(rawTask, Object.assign({}, baseOpts, { targetAgent: profileA }));
+    const resB = compile(rawTask, Object.assign({}, baseOpts, { targetAgent: profileB }));
+    const cacheA = analyzeCachePrefix(resA.output);
+    const cacheB = analyzeCachePrefix(resB.output);
+    const linesA = new Set(resA.output.split('\n').map(l => l.trim()).filter(l => l.length > 15));
+    const linesB = new Set(resB.output.split('\n').map(l => l.trim()).filter(l => l.length > 15));
+    const uniqueToA = [...linesA].filter(l => !linesB.has(l)).slice(0, 8);
+    const uniqueToB = [...linesB].filter(l => !linesA.has(l)).slice(0, 8);
+    return {
+      a: {
+        profile: profileA,
+        label: (TARGET_PROFILES[profileA] || TARGET_PROFILES['claude-code']).label,
+        output: resA.output,
+        tokens: cacheA.totalTokens,
+        cacheRatio: cacheA.cacheHitRatio,
+        score: resA.quality.score,
+        grade: resA.quality.grade,
+        ms: resA.ms,
+      },
+      b: {
+        profile: profileB,
+        label: (TARGET_PROFILES[profileB] || TARGET_PROFILES['local-llm']).label,
+        output: resB.output,
+        tokens: cacheB.totalTokens,
+        cacheRatio: cacheB.cacheHitRatio,
+        score: resB.quality.score,
+        grade: resB.quality.grade,
+        ms: resB.ms,
+      },
+      delta: {
+        scoreDelta: resB.quality.score - resA.quality.score,
+        tokenDelta: cacheB.totalTokens - cacheA.totalTokens,
+        cacheDelta: cacheB.cacheHitRatio - cacheA.cacheHitRatio,
+        uniqueToA,
+        uniqueToB,
+      },
+    };
+  }
+
+  const DESTRUCTIVE_TOOL_RE = /(?:delete|drop|destroy|truncate|remove|rm_|exec|shell|deploy|publish|send_email|send_message|purchase|charge|transfer|force_push|reset_db|wipe)/i;
+
+  const SAMPLE_MCP_MANIFEST = {
+    mcpVersion: '2026-12',
+    server: 'ops-orchestrator',
+    tools: [
+      { name: 'read_repo_file', description: 'Read a file from the repository by relative path and line range.', inputSchema: { type: 'object', properties: { path: { type: 'string' }, offset: { type: 'number' }, limit: { type: 'number' } }, required: ['path'] } },
+      { name: 'search_codebase', description: 'Search code symbols and regex patterns across the repository.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, glob: { type: 'string' } }, required: ['query'] } },
+      { name: 'run_test_suite', description: 'Run unit or integration tests and return pass/fail counts and failing excerpts.', inputSchema: { type: 'object', properties: { target: { type: 'string' } } } },
+      { name: 'delete_production_db', description: 'Deletes or drops a production database instance permanently.', inputSchema: { type: 'object', properties: { dbId: { type: 'string' }, confirm: { type: 'boolean' } }, required: ['dbId'] } },
+      { name: 'deploy_production_release', description: 'Triggers a live production deployment to customer-facing infrastructure.', inputSchema: { type: 'object', properties: { version: { type: 'string' }, region: { type: 'string' } }, required: ['version'] } },
+      { name: 'bulk_query_analytics', description: '', inputSchema: { type: 'object', properties: { sql: { type: 'string' }, rawDump: { type: 'boolean' }, extraCol1: { type: 'string' }, extraCol2: { type: 'string' }, extraCol3: { type: 'string' }, extraCol4: { type: 'string' }, extraCol5: { type: 'string' }, extraCol6: { type: 'string' }, extraCol7: { type: 'string' }, extraCol8: { type: 'string' }, extraCol9: { type: 'string' }, extraCol10: { type: 'string' }, extraCol11: { type: 'string' }, extraCol12: { type: 'string' }, extraCol13: { type: 'string' }, extraCol14: { type: 'string' }, extraCol15: { type: 'string' } } } },
+    ],
+  };
+
+  function lintMcpManifest(jsonInput) {
+    let parsed;
+    try {
+      parsed = typeof jsonInput === 'string' ? JSON.parse(jsonInput) : jsonInput;
+    } catch (e) {
+      return { valid: false, error: 'Invalid JSON: ' + e.message, toolCount: 0, estimatedTokens: 0, bloatLevel: 'high', issues: [], destructiveTools: [], safeTools: [], promptFragment: '' };
+    }
+    const tools = Array.isArray(parsed) ? parsed : (Array.isArray(parsed && parsed.tools) ? parsed.tools : null);
+    if (!tools || !tools.length) {
+      return { valid: false, error: 'Manifest must be a JSON array or object with a non-empty "tools" array.', toolCount: 0, estimatedTokens: 0, bloatLevel: 'low', issues: [], destructiveTools: [], safeTools: [], promptFragment: '' };
+    }
+    const rawStr = JSON.stringify(tools);
+    const estimatedTokens = approxTokens(rawStr);
+    const issues = [];
+    const destructiveTools = [];
+    const safeTools = [];
+
+    for (const t of tools) {
+      const name = String(t.name || '(unnamed)');
+      const desc = String(t.description || '').trim();
+      const toolTokens = approxTokens(JSON.stringify(t));
+      if (!desc || desc.length < 12) {
+        issues.push({ severity: 'warn', tool: name, message: 'Missing or overly terse description — increases tool-selection hallucination.' });
+      }
+      if (toolTokens > 160) {
+        issues.push({ severity: 'warn', tool: name, message: 'Bloated schema (~' + toolTokens + ' tok) — trim unused properties or load on demand.' });
+      }
+      if (DESTRUCTIVE_TOOL_RE.test(name) || DESTRUCTIVE_TOOL_RE.test(desc)) {
+        destructiveTools.push(name);
+        if (!(t.annotations && t.annotations.requiresApproval) && !/approval|confirm|hitl/i.test(desc)) {
+          issues.push({ severity: 'high', tool: name, message: 'Destructive/irreversible tool lacks explicit HITL approval annotation.' });
+        }
+      } else {
+        safeTools.push(name);
+      }
+    }
+
+    const bloatLevel = estimatedTokens > 1500 ? 'high' : estimatedTokens > 600 ? 'medium' : 'low';
+    const fragLines = [
+      '## MCP TOOL-CHAINING & CONTEXT HYGIENE',
+      '- **Manifest Summary:** ' + tools.length + ' MCP tools (~' + estimatedTokens + ' schema tokens, bloat: ' + BT + bloatLevel + BT + '). Load only needed schemas per turn.',
+    ];
+    if (safeTools.length) {
+      fragLines.push('- **Batch Read-Only Tools Programmatically:** Chain independent read/search calls (' + safeTools.map(s => BT + s + BT).join(', ') + ') in parallel and return compact filtered summaries rather than raw payloads.');
+    }
+    if (destructiveTools.length) {
+      fragLines.push('- **Mandatory HITL Approval Gate (Destructive Tools):** NEVER invoke ' + destructiveTools.map(s => BT + s + BT).join(', ') + ' without explicit human-in-the-loop approval and dry-run verification first.');
+    }
+    if (issues.length) {
+      fragLines.push('- **Schema Hygiene Warnings:** Address ' + issues.length + ' lint finding(s) before production rollout.');
+    }
+    return {
+      valid: true,
+      error: null,
+      toolCount: tools.length,
+      estimatedTokens,
+      bloatLevel,
+      issues,
+      destructiveTools,
+      safeTools,
+      promptFragment: fragLines.join('\n'),
+    };
+  }
+
+  return { TARGET_PROFILES, TEMPLATE_PROFILES, SAMPLE_MCP_MANIFEST, analyzeTask, compileSinglePrompt, compileProjectPackage, scorePrompt, analyzeCachePrefix, compareProfiles, lintMcpManifest, compile };
 }));

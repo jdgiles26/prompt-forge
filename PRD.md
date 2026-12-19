@@ -78,3 +78,15 @@ Six individually toggleable, persisted guardrail modules embedded concretely int
 - [x] Every Target Agent profile and Template produces distinct, accurate adaptations.
 - [x] Complete Project Package mode generates all required files in `<300ms`, passes `validateOutput()` with 0 missing required files, renders in File Viewer, and exports a verified `.zip`.
 - [x] All toolbar buttons (`FORGE`, `COPY`, `DOWNLOAD`, `VALIDATE`, `HISTORY`, `REFINE`, `REGEN`, `CLEAR`, `HELP`, `VIEW TOGGLE`, `TABS`, `BACKENDS`, `EXAMPLES`) work cleanly in headless Chrome Playwright tests.
+
+---
+
+## 4. PromptForge v2.1 Production-Ready Additions (Verified Dec 18, 2026)
+
+- [x] **Cross-Tab Zero-Error Regression Fix:** Defaulted `#asOllamaUrl` to `http://localhost:11434` and prevented `asEnsureInit()` / `afEnsureInit()` from firing doomed `/ollama` 404 requests on static/HTTPS hosting.
+- [x] **Side-by-Side A/B Profile & Guardrail Comparator (`#compareModal`):** Compares any two Target Agent profiles side-by-side (`PromptForgeEngine.compareProfiles()`) with Readiness Score delta, token count delta, KV-cache prefix ratio delta, structural line diffs, and one-click apply.
+- [x] **MCP Tool-Schema Importer & Context-Hygiene Linter (`#mcpModal`):** Parses MCP JSON manifests (`PromptForgeEngine.lintMcpManifest()`), flags token bloat, missing descriptions, and destructive tools lacking HITL approval gates, and injects tailored programmatic tool-chaining rules directly into the forged prompt.
+- [x] **Live Token & KV-Cache Prefix Analyzer (`#cachePill`):** Displays real-time static-prefix cache-hit ratio % and token estimate alongside latency and Readiness Score.
+- [x] **Persistent Prompt Library & Shareable URL State (`#libraryModal`, `#shareLinkBtn`):** Save/search/load/delete named forged prompts in `localStorage` (`pf.library.v1`) and encode/restore full prompt state via URL hash (`#pf=<base64url>`).
+- [x] **Keyboard-First Command Palette (`Cmd/Ctrl+K`, `#cmdModal`):** Fuzzy-searchable command palette for profiles, modes, comparator, MCP linter, library, share link, and exports.
+- [x] **Final Verification:** 10/10 unit tests + 52/52 v2.0 Playwright GUI tests + 23/23 v2.1 Playwright GUI tests (85/85 GREEN) + live Playwright E2E on `https://jdgiles-dev.site/` (deployment `dpl_5bc8FdCuuSKkCLKLrHX1SVnEjGey`).
